@@ -27,7 +27,7 @@
   />
 
   <!-- Relative path with cache-busting version for GitHub Pages -->
-  <link rel="stylesheet" href="styles.css?v=20261220-shelf2" />
+  <link rel="stylesheet" href="styles.css?v=20261220-recap" />
 </head>
 <body>
   <div class="site-shell">
@@ -416,7 +416,16 @@
                   data-view="shelf"
                   aria-pressed="true"
                 >
-                  Shelf
+                  Spine Shelf
+                </button>
+                <button
+                  type="button"
+                  class="view-toggle-btn"
+                  id="view-toggle-recap"
+                  data-view="recap"
+                  aria-pressed="false"
+                >
+                  Cover Shelf
                 </button>
                 <button
                   type="button"
@@ -436,8 +445,8 @@
             </div>
           </div>
 
-          <!-- Filter Tabs & Quiet Search -->
-          <div class="bookshelf-controls">
+          <!-- Filter Tabs & Quiet Search (shown in Spine Shelf & Grid views) -->
+          <div class="bookshelf-controls" id="bookshelf-controls">
             <div class="filter-bar" role="tablist" aria-label="Filter books by reading status">
               <button
                 type="button"
@@ -487,7 +496,56 @@
             </div>
           </div>
 
-          <!-- Subtle Shelf Legend (shown in Shelf View) -->
+          <!-- Year / Month Recap Controls (shown in Cover Shelf view) -->
+          <div class="recap-controls" id="recap-controls" hidden>
+            <div class="recap-mode-toggle" role="group" aria-label="Recap grouping period">
+              <button
+                type="button"
+                class="recap-mode-btn is-active"
+                id="recap-mode-year"
+                data-recap-mode="year"
+                aria-pressed="true"
+              >
+                By Year
+              </button>
+              <button
+                type="button"
+                class="recap-mode-btn"
+                id="recap-mode-month"
+                data-recap-mode="month"
+                aria-pressed="false"
+              >
+                By Month
+              </button>
+            </div>
+
+            <div class="recap-selects">
+              <div class="recap-select-group">
+                <label class="recap-select-label" for="recap-year-select">Year</label>
+                <select id="recap-year-select" class="form-input form-select recap-select" aria-label="Select year"></select>
+              </div>
+
+              <div class="recap-select-group" id="recap-month-group" hidden>
+                <label class="recap-select-label" for="recap-month-select">Month</label>
+                <select id="recap-month-select" class="form-input form-select recap-select" aria-label="Select month">
+                  <option value="01">January</option>
+                  <option value="02">February</option>
+                  <option value="03">March</option>
+                  <option value="04">April</option>
+                  <option value="05">May</option>
+                  <option value="06">June</option>
+                  <option value="07">July</option>
+                  <option value="08">August</option>
+                  <option value="09">September</option>
+                  <option value="10">October</option>
+                  <option value="11">November</option>
+                  <option value="12">December</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtle Shelf Legend (shown in Spine Shelf View) -->
           <p class="bookcase-legend" id="bookcase-legend">
             <span class="legend-ribbon" aria-hidden="true"></span>
             <span>Ribbon marks Currently Reading &middot; Hover or tap any spine to open</span>
@@ -495,6 +553,22 @@
 
           <!-- Physical Wooden Bookcase View (upright spines, populated by script.js) -->
           <div class="bookcase-frame" id="bookcase-shelf" aria-live="polite"></div>
+
+          <!-- Cover Shelf / Yearly & Monthly Recap View (front-facing covers on floating bracketed ledges) -->
+          <div class="recap-frame-outer" id="recap-shelf-frame" aria-live="polite" hidden>
+            <div class="recap-frame">
+              <header class="recap-header">
+                <h3 class="recap-frame-title" id="recap-frame-title">What&rsquo;s on my Shelf?</h3>
+                <p class="recap-frame-count" id="recap-frame-count">0 books read</p>
+              </header>
+
+              <div class="recap-shelves" id="recap-shelves"></div>
+
+              <div class="recap-empty" id="recap-empty" hidden>
+                <p class="recap-empty-text">No books finished in this period yet.</p>
+              </div>
+            </div>
+          </div>
 
           <!-- Classic Cover Grid View (populated by script.js) -->
           <div class="bookshelf-grid" id="bookshelf-grid" aria-live="polite" hidden></div>
@@ -715,9 +789,18 @@
           <input type="hidden" id="book-spine-color-input" value="#6B846B" />
         </div>
 
-        <div class="form-row-two">
+        <div class="form-row-three">
           <div class="form-group">
-            <label class="form-label" for="book-pages-input">Page Count <span class="optional-mark">(optional)</span></label>
+            <label class="form-label" for="book-date-finished-input">Date Finished <span class="optional-mark">(optional)</span></label>
+            <input
+              type="date"
+              id="book-date-finished-input"
+              class="form-input"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="book-pages-input">Pages <span class="optional-mark">(optional)</span></label>
             <input
               type="number"
               id="book-pages-input"
@@ -725,18 +808,18 @@
               min="20"
               max="2000"
               step="1"
-              placeholder="e.g., 320 (sizes thickness)"
+              placeholder="e.g., 320"
               autocomplete="off"
             />
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="book-height-input">Spine Height <span class="optional-mark">(optional)</span></label>
+            <label class="form-label" for="book-height-input">Spine Height</label>
             <select id="book-height-input" class="form-input form-select">
               <option value="0">Auto</option>
-              <option value="166">Short (pocket)</option>
-              <option value="184">Medium (standard)</option>
-              <option value="202">Tall (hardcover)</option>
+              <option value="166">Short</option>
+              <option value="184">Medium</option>
+              <option value="202">Tall</option>
             </select>
           </div>
         </div>
@@ -932,7 +1015,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Relative paths with cache-busting versions for GitHub Pages -->
-  <script src="books-data.js?v=20261220-shelf2"></script>
-  <script src="script.js?v=20261220-shelf2"></script>
+  <script src="books-data.js?v=20261220-recap"></script>
+  <script src="script.js?v=20261220-recap"></script>
 </body>
 </html>

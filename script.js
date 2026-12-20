@@ -1,7 +1,10 @@
 /* ==========================================================================
    Personal Archive & Reading Blog — Application Script
-   Pure vanilla JavaScript with Physical Wooden Bookcase View, Cover Grid View,
-   localStorage persistence, and JSON backup/sync.
+   Pure vanilla JavaScript with:
+   - Spine Shelf (physical wooden bookcase with upright spines)
+   - Cover Shelf (yearly & monthly recap with floating bracketed shelves)
+   - Grid View (classic cover grid)
+   - localStorage persistence & JSON backup/sync
    ========================================================================== */
 
 (function () {
@@ -28,10 +31,25 @@
     '#4E3B31', // Warm Espresso
   ];
 
+  const MONTH_NAMES = {
+    '01': 'January',
+    '02': 'February',
+    '03': 'March',
+    '04': 'April',
+    '05': 'May',
+    '06': 'June',
+    '07': 'July',
+    '08': 'August',
+    '09': 'September',
+    '10': 'October',
+    '11': 'November',
+    '12': 'December',
+  };
+
   const CURRENT_SEED_VERSION =
     typeof window.GOODREADS_SEED_VERSION === 'string' && window.GOODREADS_SEED_VERSION
       ? window.GOODREADS_SEED_VERSION
-      : 'default-v2';
+      : 'default-v3';
 
   const DEFAULT_BOOKS = Array.isArray(window.GOODREADS_BOOKS)
     ? window.GOODREADS_BOOKS
@@ -42,9 +60,12 @@
   ------------------------------------------------------------------------ */
   const state = {
     activeTab: 'about',
-    viewMode: 'shelf', // 'shelf' | 'grid'
+    viewMode: 'shelf', // 'shelf' | 'recap' | 'grid'
     bookFilter: 'all',
     bookSearch: '',
+    recapMode: 'year', // 'year' | 'month'
+    recapYear: '',
+    recapMonth: '',
     books: [],
     thoughts: [],
     selectedBookId: null,
@@ -69,6 +90,7 @@
     // Bookshelf & View Toggle
     bookshelfSummary: document.getElementById('bookshelf-summary'),
     viewToggleButtons: Array.from(document.querySelectorAll('.view-toggle-btn')),
+    bookshelfControls: document.getElementById('bookshelf-controls'),
     bookcaseLegend: document.getElementById('bookcase-legend'),
     bookcaseShelf: document.getElementById('bookcase-shelf'),
     bookshelfGrid: document.getElementById('bookshelf-grid'),
@@ -83,6 +105,18 @@
     emptyAddBookBtn: document.getElementById('empty-add-book-btn'),
     spineTooltip: document.getElementById('spine-tooltip'),
 
+    // Cover Shelf / Recap Controls & Frame
+    recapControls: document.getElementById('recap-controls'),
+    recapModeButtons: Array.from(document.querySelectorAll('.recap-mode-btn')),
+    recapYearSelect: document.getElementById('recap-year-select'),
+    recapMonthGroup: document.getElementById('recap-month-group'),
+    recapMonthSelect: document.getElementById('recap-month-select'),
+    recapShelfFrame: document.getElementById('recap-shelf-frame'),
+    recapFrameTitle: document.getElementById('recap-frame-title'),
+    recapFrameCount: document.getElementById('recap-frame-count'),
+    recapShelves: document.getElementById('recap-shelves'),
+    recapEmpty: document.getElementById('recap-empty'),
+
     // Book Form Modal
     bookFormModal: document.getElementById('book-form-modal'),
     bookFormTitle: document.getElementById('book-form-title'),
@@ -90,6 +124,7 @@
     bookIdInput: document.getElementById('book-id-input'),
     bookTitleInput: document.getElementById('book-title-input'),
     bookAuthorInput: document.getElementById('book-author-input'),
+    bookDateFinishedInput: document.getElementById('book-date-finished-input'),
     bookCoverInput: document.getElementById('book-cover-input'),
     bookSpineImageInput: document.getElementById('book-spine-image-input'),
     bookPagesInput: document.getElementById('book-pages-input'),
@@ -172,6 +207,19 @@
     return Math.abs(hash);
   }
 
+  function sanitizeDateFinished(raw) {
+    const str = String(raw || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+      return str;
+    }
+    // Accept YYYY/MM/DD just in case
+    const slashMatch = str.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+    if (slashMatch) {
+      return `${slashMatch[1]}-${slashMatch[2].padStart(2, '0')}-${slashMatch[3].padStart(2, '0')}`;
+    }
+    return '';
+  }
+
   function formatDate(dateInput) {
     const raw = String(dateInput || '').trim();
     if (!raw) return '';
@@ -216,7 +264,6 @@
     const pages = Number(book.pages) || 0;
     let width;
     if (pages > 0) {
-      // Scale naturally from 28px (thin/short) to 48px (thick/550+ pages)
       const clamped = Math.max(90, Math.min(600, pages));
       width = Math.round(28 + ((clamped - 90) / (600 - 90)) * 20);
     } else {
@@ -293,12 +340,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     Storage Layer (with seamless migration for enriched spine properties)
+     Storage Layer (with seamless migration for spine & dateFinished fields)
   ------------------------------------------------------------------------ */
   function loadStateFromStorage() {
     try {
       const savedView = window.localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
-      if (savedView === 'shelf' || savedView === 'grid') {
+      if (savedView === 'shelf' || savedView === 'recap' || savedView === 'grid') {
         state.viewMode = savedView;
       }
     } catch (_err) {
@@ -320,8 +367,6 @@
           : [];
 
         if (savedSeedVersion !== CURRENT_SEED_VERSION && DEFAULT_BOOKS.length > 0) {
-          // Merge enriched Goodreads metadata (pages, spineColor, spineHeight)
-          // while preserving user edits, notes, ratings, and custom books.
           const defaultMap = new Map(
             DEFAULT_BOOKS.map(normalizeBook).map((book) => [book.id, book])
           );
@@ -336,6 +381,7 @@
                   ...seedMatch,
                   ...existing,
                   pages: existing.pages || seedMatch.pages,
+                  dateFinished: existing.dateFinished || seedMatch.dateFinished,
                   spineColor: existing.hasCustomSpineColor
                     ? existing.spineColor
                     : seedMatch.spineColor,
@@ -419,6 +465,9 @@
         : 0;
 
     const spineColor = sanitizeHexColor(raw && raw.spineColor, title);
+    const dateFinished = sanitizeDateFinished(
+      raw && (raw.dateFinished || raw.dateRead)
+    );
 
     return {
       id: raw && raw.id ? String(raw.id) : createId('book'),
@@ -433,7 +482,7 @@
       spineHeight,
       hasCustomSpineColor: Boolean(raw && raw.hasCustomSpineColor),
       note: String(raw && raw.note ? raw.note : '').trim(),
-      dateRead: String(raw && raw.dateRead ? raw.dateRead : '').trim(),
+      dateFinished,
       tone: pickCoverTone(title, raw && raw.tone),
       isExample: Boolean(raw && raw.isExample),
       createdAt:
@@ -477,8 +526,7 @@
       panel.classList.toggle('is-active', isActive);
     });
 
-    if (nextTab === 'reading' && state.viewMode === 'shelf') {
-      // Repack shelf rows once visible so measured container width is exact
+    if (nextTab === 'reading' && (state.viewMode === 'shelf' || state.viewMode === 'recap')) {
       window.requestAnimationFrame(() => renderBookshelf());
     }
 
@@ -650,7 +698,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Floating Spine Tooltip (Desktop Hover / Keyboard Focus)
+     Floating Hover Tooltip (Spine Shelf & Cover Shelf)
   ------------------------------------------------------------------------ */
   function showSpineTooltip(book, anchorEl) {
     if (!dom.spineTooltip || !anchorEl) return;
@@ -699,7 +747,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Bookshelf Rendering (Physical Wooden Bookcase View + Cover Grid View)
+     Bookshelf Rendering (Spine Shelf + Cover Shelf Recap + Grid View)
   ------------------------------------------------------------------------ */
   function getFilteredBooks() {
     const query = state.bookSearch.trim().toLowerCase();
@@ -720,7 +768,9 @@
         if (state.bookFilter === 'all' && a.status !== b.status) {
           return a.status === 'Currently Reading' ? -1 : 1;
         }
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        const dateA = a.dateFinished ? `${a.dateFinished}T12:00:00Z` : a.createdAt;
+        const dateB = b.dateFinished ? `${b.dateFinished}T12:00:00Z` : b.createdAt;
+        return new Date(dateB).getTime() - new Date(dateA).getTime();
       });
   }
 
@@ -751,7 +801,6 @@
     surface.style.backgroundColor = bgColor;
     surface.style.color = inkColor;
 
-    // Scale title font smoothly with spine thickness
     const titleSize = width <= 29 ? '0.7rem' : width >= 40 ? '0.84rem' : '0.76rem';
     surface.style.setProperty('--spine-title-size', titleSize);
 
@@ -797,7 +846,7 @@
 
     const isCompact = window.innerWidth <= 680;
     const gap = 3;
-    const frameHorizontalInset = isCompact ? 48 : 68; // outer rails + bay padding + breathing room
+    const frameHorizontalInset = isCompact ? 48 : 68;
     const measuredWidth = dom.bookcaseShelf.clientWidth;
     const fallbackWidth = Math.min(980, window.innerWidth - 32);
     const availableRowWidth = Math.max(
@@ -805,7 +854,6 @@
       (measuredWidth > 120 ? measuredWidth : fallbackWidth) - frameHorizontalInset
     );
 
-    // Pack books cleanly into wooden shelf rows so no book ever overflows
     const rows = [];
     let currentRow = [];
     let currentWidth = 0;
@@ -861,6 +909,199 @@
     fragment.appendChild(basePlinth);
 
     dom.bookcaseShelf.appendChild(fragment);
+  }
+
+  /* ------------------------------------------------------------------------
+     Cover Shelf / Recap Shelf (By Year & By Month with Floating Brackets)
+  ------------------------------------------------------------------------ */
+  function getAvailableRecapYears() {
+    const yearSet = new Set();
+    state.books.forEach((book) => {
+      if (book.status === 'Read' && book.dateFinished) {
+        yearSet.add(book.dateFinished.slice(0, 4));
+      }
+    });
+    return Array.from(yearSet).sort((a, b) => Number(b) - Number(a));
+  }
+
+  function getLatestMonthForYear(year) {
+    const months = state.books
+      .filter(
+        (book) =>
+          book.status === 'Read' &&
+          book.dateFinished &&
+          book.dateFinished.startsWith(`${year}-`)
+      )
+      .map((book) => book.dateFinished.slice(5, 7))
+      .sort((a, b) => Number(b) - Number(a));
+
+    if (months.length > 0) return months[0];
+    return String(new Date().getMonth() + 1).padStart(2, '0');
+  }
+
+  function syncRecapSelectors() {
+    const years = getAvailableRecapYears();
+    const currentYearStr = String(new Date().getFullYear());
+    const defaultYear = years.length > 0 ? years[0] : currentYearStr;
+
+    if (!state.recapYear) {
+      state.recapYear = defaultYear;
+    }
+
+    if (state.recapMode === 'month' && state.recapYear === 'all') {
+      state.recapYear = defaultYear;
+    }
+
+    if (state.recapYear !== 'all' && years.length > 0 && !years.includes(state.recapYear)) {
+      state.recapYear = defaultYear;
+    }
+
+    if (!state.recapMonth) {
+      state.recapMonth = getLatestMonthForYear(
+        state.recapYear === 'all' ? defaultYear : state.recapYear
+      );
+    }
+
+    // Rebuild Year <select> options
+    dom.recapYearSelect.innerHTML = '';
+
+    if (state.recapMode === 'year') {
+      const allOpt = document.createElement('option');
+      allOpt.value = 'all';
+      allOpt.textContent = 'All Years';
+      dom.recapYearSelect.appendChild(allOpt);
+    }
+
+    const displayYears = years.length > 0 ? years : [currentYearStr];
+    displayYears.forEach((yr) => {
+      const opt = document.createElement('option');
+      opt.value = yr;
+      opt.textContent = yr;
+      dom.recapYearSelect.appendChild(opt);
+    });
+
+    dom.recapYearSelect.value = state.recapYear;
+    dom.recapMonthSelect.value = state.recapMonth;
+    dom.recapMonthGroup.hidden = state.recapMode !== 'month';
+
+    dom.recapModeButtons.forEach((btn) => {
+      const isSelected = btn.dataset.recapMode === state.recapMode;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+    });
+  }
+
+  function renderRecapView() {
+    syncRecapSelectors();
+
+    const readBooks = state.books.filter((book) => book.status === 'Read');
+    let matchingBooks = [];
+
+    if (state.recapMode === 'month') {
+      const prefix = `${state.recapYear}-${state.recapMonth}`;
+      matchingBooks = readBooks.filter(
+        (book) => book.dateFinished && book.dateFinished.startsWith(prefix)
+      );
+    } else if (state.recapYear === 'all') {
+      matchingBooks = readBooks.slice();
+    } else {
+      matchingBooks = readBooks.filter(
+        (book) => book.dateFinished && book.dateFinished.startsWith(`${state.recapYear}-`)
+      );
+    }
+
+    // Sort newest finished first
+    matchingBooks.sort((a, b) => {
+      const da = a.dateFinished || '';
+      const db = b.dateFinished || '';
+      if (da !== db) return db.localeCompare(da);
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+
+    // Dynamic editorial frame header
+    if (state.recapMode === 'month') {
+      const monthName = MONTH_NAMES[state.recapMonth] || '';
+      dom.recapFrameTitle.textContent = `${monthName} ${state.recapYear} Shelf`;
+    } else if (state.recapYear === 'all') {
+      dom.recapFrameTitle.textContent = "What's on my Shelf?";
+    } else {
+      dom.recapFrameTitle.textContent = `${state.recapYear} Reading Shelf`;
+    }
+
+    const count = matchingBooks.length;
+    dom.recapFrameCount.textContent = `${count} ${count === 1 ? 'book' : 'books'} read`;
+
+    dom.recapShelves.innerHTML = '';
+
+    if (count === 0) {
+      dom.recapEmpty.hidden = false;
+      return;
+    }
+
+    dom.recapEmpty.hidden = true;
+
+    // 3 covers per floating shelf on desktop/tablet, 2 per row on smaller mobile screens
+    const perRow = window.innerWidth <= 600 ? 2 : 3;
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < matchingBooks.length; i += perRow) {
+      const chunk = matchingBooks.slice(i, i + perRow);
+
+      const shelfRow = document.createElement('div');
+      shelfRow.className = 'recap-shelf-row';
+
+      const booksRow = document.createElement('div');
+      booksRow.className = 'recap-row-books';
+
+      chunk.forEach((book) => {
+        const bookBtn = document.createElement('button');
+        bookBtn.type = 'button';
+        bookBtn.className = 'recap-book-btn';
+        bookBtn.setAttribute(
+          'aria-label',
+          `${book.title} by ${book.author}${book.rating ? `, rated ${book.rating} of 5` : ''}`
+        );
+        bookBtn.appendChild(buildCoverElement(book));
+
+        bookBtn.addEventListener('mouseenter', () => {
+          if (window.matchMedia('(hover: hover)').matches) {
+            showSpineTooltip(book, bookBtn);
+          }
+        });
+        bookBtn.addEventListener('mouseleave', hideSpineTooltip);
+        bookBtn.addEventListener('focus', () => showSpineTooltip(book, bookBtn));
+        bookBtn.addEventListener('blur', hideSpineTooltip);
+        bookBtn.addEventListener('click', () => {
+          hideSpineTooltip();
+          openBookDetail(book.id);
+        });
+
+        booksRow.appendChild(bookBtn);
+      });
+
+      const ledge = document.createElement('div');
+      ledge.className = 'recap-ledge';
+      ledge.setAttribute('aria-hidden', 'true');
+
+      const brackets = document.createElement('div');
+      brackets.className = 'recap-brackets';
+      brackets.setAttribute('aria-hidden', 'true');
+
+      const leftBracket = document.createElement('span');
+      leftBracket.className = 'recap-bracket';
+      const rightBracket = document.createElement('span');
+      rightBracket.className = 'recap-bracket';
+
+      brackets.appendChild(leftBracket);
+      brackets.appendChild(rightBracket);
+
+      shelfRow.appendChild(booksRow);
+      shelfRow.appendChild(ledge);
+      shelfRow.appendChild(brackets);
+      fragment.appendChild(shelfRow);
+    }
+
+    dom.recapShelves.appendChild(fragment);
   }
 
   function renderGridView(filteredBooks) {
@@ -954,6 +1195,24 @@
       btn.setAttribute('aria-pressed', String(isSelected));
     });
 
+    // Cover Shelf (Recap) Mode
+    if (state.viewMode === 'recap') {
+      if (dom.bookshelfControls) dom.bookshelfControls.hidden = true;
+      if (dom.bookcaseLegend) dom.bookcaseLegend.hidden = true;
+      dom.bookcaseShelf.hidden = true;
+      dom.bookshelfGrid.hidden = true;
+      dom.bookshelfEmpty.hidden = true;
+      if (dom.recapControls) dom.recapControls.hidden = false;
+      if (dom.recapShelfFrame) dom.recapShelfFrame.hidden = false;
+      renderRecapView();
+      return;
+    }
+
+    // Spine Shelf or Grid Mode
+    if (dom.recapControls) dom.recapControls.hidden = true;
+    if (dom.recapShelfFrame) dom.recapShelfFrame.hidden = true;
+    if (dom.bookshelfControls) dom.bookshelfControls.hidden = false;
+
     // Sync filter pill active states
     dom.filterButtons.forEach((btn) => {
       const isSelected = btn.dataset.filter === state.bookFilter;
@@ -1046,12 +1305,12 @@
       dom.bookIdInput.value = bookToEdit.id;
       dom.bookTitleInput.value = bookToEdit.title;
       dom.bookAuthorInput.value = bookToEdit.author;
+      dom.bookDateFinishedInput.value = bookToEdit.dateFinished || '';
       dom.bookCoverInput.value = bookToEdit.coverUrl || '';
       dom.bookSpineImageInput.value = bookToEdit.spineImageUrl || '';
       dom.bookPagesInput.value = bookToEdit.pages ? String(bookToEdit.pages) : '';
       dom.bookNoteInput.value = bookToEdit.note || '';
 
-      // Match height dropdown or default to Auto (0)
       const heightOptions = ['0', '166', '184', '202'];
       const heightStr = String(bookToEdit.spineHeight || 0);
       dom.bookHeightInput.value = heightOptions.includes(heightStr) ? heightStr : '0';
@@ -1067,6 +1326,7 @@
       dom.bookSubmitBtn.textContent = 'Save to Shelf';
       dom.bookForm.reset();
       dom.bookIdInput.value = '';
+      dom.bookDateFinishedInput.value = '';
       dom.bookHeightInput.value = '0';
       setStarPickerValue(0);
       setSpineColorPickerValue(
@@ -1088,6 +1348,7 @@
     const statusInput = dom.bookForm.querySelector('input[name="bookStatus"]:checked');
     const status = statusInput ? statusInput.value : 'Currently Reading';
     const rating = Number(dom.bookRatingInput.value) || 0;
+    const dateFinished = sanitizeDateFinished(dom.bookDateFinishedInput.value);
     const pagesVal = Number(dom.bookPagesInput.value);
     const pages =
       Number.isFinite(pagesVal) && pagesVal > 0 ? Math.min(3000, Math.round(pagesVal)) : 0;
@@ -1129,6 +1390,7 @@
           status,
           rating,
           pages,
+          dateFinished,
           spineColor,
           hasCustomSpineColor: true,
           spineHeight: heightVal || prev.spineHeight || 0,
@@ -1151,11 +1413,11 @@
         status,
         rating,
         pages,
+        dateFinished,
         spineColor,
         hasCustomSpineColor: true,
         spineHeight: heightVal,
         note,
-        dateRead: status === 'Read' ? nowIso.slice(0, 10) : '',
         tone: pickCoverTone(title),
         isExample: false,
         createdAt: nowIso,
@@ -1197,8 +1459,8 @@
     if (dom.detailBookDate) {
       const metaParts = [];
       if (book.pages > 0) metaParts.push(`${book.pages} pages`);
-      const formattedReadDate = formatDate(book.dateRead);
-      if (formattedReadDate) metaParts.push(`Finished ${formattedReadDate}`);
+      const formattedFinishedDate = formatDate(book.dateFinished);
+      if (formattedFinishedDate) metaParts.push(`Finished ${formattedFinishedDate}`);
 
       if (metaParts.length > 0) {
         dom.detailBookDate.textContent = metaParts.join(' · ');
@@ -1211,7 +1473,6 @@
 
     renderParagraphs(dom.detailBookNote, book.note, 'No personal notes added yet.');
 
-    // Reset inline delete confirmation
     dom.detailActionsDefault.hidden = false;
     dom.detailDeleteConfirm.hidden = true;
 
@@ -1403,7 +1664,7 @@
   function exportBackupJson() {
     const payload = {
       app: 'personal-archive',
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       books: state.books,
       thoughts: state.thoughts,
@@ -1513,10 +1774,10 @@
       switchTab(readTabFromHash(), false);
     });
 
-    // Repack physical wooden shelves cleanly on viewport resize
+    // Repack physical wooden shelves or Cover Shelf rows cleanly on viewport resize
     window.addEventListener('resize', () => {
       hideSpineTooltip();
-      if (state.activeTab === 'reading' && state.viewMode === 'shelf') {
+      if (state.activeTab === 'reading' && (state.viewMode === 'shelf' || state.viewMode === 'recap')) {
         if (state.resizeTimer) window.clearTimeout(state.resizeTimer);
         state.resizeTimer = window.setTimeout(() => renderBookshelf(), 120);
       }
@@ -1524,10 +1785,11 @@
 
     window.addEventListener('scroll', hideSpineTooltip, { passive: true });
 
-    // Shelf View / Grid View toggle
+    // Spine Shelf / Cover Shelf / Grid toggle
     dom.viewToggleButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const nextView = btn.dataset.view === 'grid' ? 'grid' : 'shelf';
+        const raw = btn.dataset.view;
+        const nextView = raw === 'grid' || raw === 'recap' ? raw : 'shelf';
         if (state.viewMode !== nextView) {
           state.viewMode = nextView;
           saveViewMode();
@@ -1535,6 +1797,41 @@
         }
       });
     });
+
+    // Cover Shelf / Recap Year & Month controls
+    dom.recapModeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.recapMode === 'month' ? 'month' : 'year';
+        if (state.recapMode !== nextMode) {
+          state.recapMode = nextMode;
+          if (nextMode === 'month') {
+            const years = getAvailableRecapYears();
+            if (!state.recapYear || state.recapYear === 'all') {
+              state.recapYear = years[0] || String(new Date().getFullYear());
+            }
+            state.recapMonth = getLatestMonthForYear(state.recapYear);
+          }
+          renderRecapView();
+        }
+      });
+    });
+
+    if (dom.recapYearSelect) {
+      dom.recapYearSelect.addEventListener('change', (event) => {
+        state.recapYear = event.target.value;
+        if (state.recapMode === 'month') {
+          state.recapMonth = getLatestMonthForYear(state.recapYear);
+        }
+        renderRecapView();
+      });
+    }
+
+    if (dom.recapMonthSelect) {
+      dom.recapMonthSelect.addEventListener('change', (event) => {
+        state.recapMonth = event.target.value;
+        renderRecapView();
+      });
+    }
 
     // Bookshelf filters, search & add triggers
     dom.filterButtons.forEach((btn) => {

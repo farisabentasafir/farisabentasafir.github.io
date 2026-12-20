@@ -1450,6 +1450,272 @@ a {
   flex-wrap: wrap;
 }
 
+.bookshelf-controls[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Cover Shelf / Yearly & Monthly Recap View (Floating Bracketed Shelves)
+   ========================================================================== */
+
+.recap-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  max-width: 720px;
+  margin: 0 auto 1.65rem;
+}
+
+.recap-controls[hidden] {
+  display: none;
+}
+
+.recap-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem;
+  background-color: var(--bg-warm-tint);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  gap: 0.2rem;
+}
+
+.recap-mode-btn {
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  min-height: 34px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: background-color var(--transition), color var(--transition),
+    box-shadow var(--transition);
+  white-space: nowrap;
+}
+
+.recap-mode-btn:hover {
+  color: var(--text-heading);
+}
+
+.recap-mode-btn.is-active {
+  background-color: var(--surface);
+  color: var(--text-heading);
+  box-shadow: 0 1px 4px rgba(58, 50, 44, 0.08);
+}
+
+.recap-selects {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.recap-select-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.recap-select-group[hidden] {
+  display: none;
+}
+
+.recap-select-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.recap-select {
+  width: auto;
+  min-width: 112px;
+  min-height: 38px;
+  padding: 0.38rem 2rem 0.38rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  font-size: 0.86rem;
+}
+
+/* Screenshot-Ready Centered Striped Cottage Wallpaper Frame */
+.recap-frame-outer {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.recap-frame-outer[hidden] {
+  display: none;
+}
+
+.recap-frame {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid #E3D8C8;
+  padding: 2.6rem 2.25rem 3.1rem;
+  background-color: #FAF6F0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(232, 223, 209, 0.48) 0px,
+    rgba(232, 223, 209, 0.48) 22px,
+    rgba(255, 253, 249, 0.76) 22px,
+    rgba(255, 253, 249, 0.76) 44px
+  );
+  box-shadow:
+    0 18px 40px -16px rgba(58, 50, 44, 0.14),
+    0 2px 8px rgba(58, 50, 44, 0.05),
+    inset 0 0 0 6px rgba(255, 253, 249, 0.55);
+}
+
+.recap-header {
+  text-align: center;
+  margin-bottom: 2.4rem;
+}
+
+.recap-frame-title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.65rem, 3.6vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--text-heading);
+}
+
+.recap-frame-count {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.recap-frame-count::after {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 1px;
+  margin: 0.85rem auto 0;
+  background-color: rgba(107, 132, 107, 0.45);
+}
+
+/* Floating Wooden Shelf Rows with Tapered Support Brackets */
+.recap-shelves {
+  display: flex;
+  flex-direction: column;
+  gap: 2.35rem;
+}
+
+.recap-shelf-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.recap-row-books {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.75rem;
+  padding: 0 1.75rem;
+  position: relative;
+  z-index: 2;
+}
+
+.recap-book-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  outline: none;
+  width: 142px;
+  max-width: 100%;
+  flex: 0 1 142px;
+  transform-origin: center bottom;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.recap-book-btn .book-cover-wrap {
+  max-width: none;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 3px 6px 6px 3px;
+  box-shadow:
+    0 12px 22px -6px rgba(48, 34, 22, 0.34),
+    0 3px 8px rgba(48, 34, 22, 0.16);
+}
+
+.recap-book-btn:hover,
+.recap-book-btn:focus-visible {
+  transform: translateY(-7px) scale(1.02);
+  z-index: 5;
+}
+
+.recap-book-btn:focus-visible .book-cover-wrap {
+  box-shadow:
+    0 0 0 2px #FAF6F0,
+    0 0 0 4px var(--accent-sage),
+    0 14px 26px -6px rgba(48, 34, 22, 0.36);
+}
+
+/* Thin Warm Walnut Floating Shelf Ledge */
+.recap-ledge {
+  position: relative;
+  height: 11px;
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    #826146 0%,
+    #664933 48%,
+    #4E3725 100%
+  );
+  border-top: 1px solid rgba(255, 240, 222, 0.36);
+  border-bottom: 1px solid rgba(36, 22, 12, 0.55);
+  box-shadow:
+    0 7px 14px -3px rgba(46, 31, 18, 0.36),
+    inset 0 1px 0 rgba(255, 242, 226, 0.22);
+  z-index: 3;
+}
+
+/* Two Tapered Wooden Support Brackets beneath each Shelf Ledge */
+.recap-brackets {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 13%;
+  position: relative;
+  z-index: 1;
+}
+
+.recap-bracket {
+  width: 15px;
+  height: 22px;
+  background: linear-gradient(180deg, #3E2B1C 0%, #5E432E 35%, #73543B 100%);
+  clip-path: polygon(0 0, 100% 0, 74% 100%, 26% 100%);
+  filter: drop-shadow(0 3px 3px rgba(46, 31, 18, 0.2));
+}
+
+.recap-empty {
+  padding: 2.75rem 1.25rem 2.25rem;
+  text-align: center;
+}
+
+.recap-empty[hidden] {
+  display: none;
+}
+
+.recap-empty-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--text-muted);
+}
+
 /* Bookshelf Grid:
    column-gap is 0 so each cell's wooden shelf bar aligns seamlessly
    into continuous horizontal bookshelves across every screen width. */
@@ -2089,6 +2355,12 @@ a {
   gap: 1rem;
 }
 
+.form-row-three {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr 0.9fr;
+  gap: 0.85rem;
+}
+
 .form-label {
   font-size: 0.85rem;
   font-weight: 500;
@@ -2706,11 +2978,75 @@ a {
   .section-top-actions {
     width: 100%;
     justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .view-toggle {
+    flex: 1 1 auto;
+    justify-content: space-between;
   }
 
   .view-toggle-btn {
-    padding: 0.36rem 0.88rem;
-    font-size: 0.83rem;
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0.36rem 0.55rem;
+    font-size: 0.79rem;
+  }
+
+  .recap-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .recap-mode-toggle {
+    width: 100%;
+  }
+
+  .recap-mode-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .recap-selects {
+    width: 100%;
+  }
+
+  .recap-select-group {
+    flex: 1 1 auto;
+  }
+
+  .recap-select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .recap-frame {
+    padding: 1.85rem 1.15rem 2.25rem;
+    border-radius: var(--radius-md);
+  }
+
+  .recap-header {
+    margin-bottom: 1.85rem;
+  }
+
+  .recap-shelves {
+    gap: 1.9rem;
+  }
+
+  .recap-row-books {
+    gap: 1.15rem;
+    padding: 0 0.85rem;
+  }
+
+  .recap-book-btn {
+    width: 128px;
+    flex: 0 1 128px;
+  }
+
+  .recap-brackets {
+    padding: 0 11%;
   }
 
   .bookcase-frame {
@@ -2773,7 +3109,8 @@ a {
     padding-right: 0;
   }
 
-  .form-row-two {
+  .form-row-two,
+  .form-row-three {
     grid-template-columns: 1fr;
   }
 

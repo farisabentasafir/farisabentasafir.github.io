@@ -1,9 +1,9 @@
 /* ==========================================================================
    Goodreads Library Bookshelf Data (Read & Currently Reading)
-   Includes page counts and spine styling for the physical wooden bookcase.
+   Includes page counts, spine styling, and dateFinished for Recap Shelf.
    ========================================================================== */
 
-window.GOODREADS_SEED_VERSION = "goodreads-shelf-2026-12-20";
+window.GOODREADS_SEED_VERSION = "goodreads-recap-2026-12-20";
 
 window.GOODREADS_BOOKS = [
   {
@@ -17,10 +17,10 @@ window.GOODREADS_BOOKS = [
     "pages": 339,
     "spineHeight": 166,
     "note": "",
-    "dateRead": "",
     "tone": "sky",
     "createdAt": "2026-11-11T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": ""
   },
   {
     "id": "gr-3084276",
@@ -33,10 +33,10 @@ window.GOODREADS_BOOKS = [
     "pages": 168,
     "spineHeight": 187,
     "note": "",
-    "dateRead": "",
     "tone": "sage",
     "createdAt": "2026-08-02T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": ""
   },
   {
     "id": "gr-232794526",
@@ -49,10 +49,10 @@ window.GOODREADS_BOOKS = [
     "pages": 407,
     "spineHeight": 192,
     "note": "",
-    "dateRead": "2026-12-13",
     "tone": "eucalyptus",
     "createdAt": "2026-12-13T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2026-12-13"
   },
   {
     "id": "gr-42046112",
@@ -65,10 +65,10 @@ window.GOODREADS_BOOKS = [
     "pages": 329,
     "spineHeight": 171,
     "note": "",
-    "dateRead": "2026-11-30",
     "tone": "sage",
     "createdAt": "2026-11-30T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2026-11-30"
   },
   {
     "id": "gr-218671839",
@@ -81,10 +81,10 @@ window.GOODREADS_BOOKS = [
     "pages": 203,
     "spineHeight": 179,
     "note": "",
-    "dateRead": "2026-11-11",
     "tone": "sage",
     "createdAt": "2026-11-11T12:00:00.000Z",
-    "spineColor": "#2E4057"
+    "spineColor": "#2E4057",
+    "dateFinished": "2026-11-11"
   },
   {
     "id": "gr-21853621",
@@ -97,10 +97,10 @@ window.GOODREADS_BOOKS = [
     "pages": 440,
     "spineHeight": 204,
     "note": "",
-    "dateRead": "2026-11-08",
     "tone": "linen",
     "createdAt": "2026-11-08T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": "2026-11-08"
   },
   {
     "id": "gr-45240918",
@@ -113,10 +113,10 @@ window.GOODREADS_BOOKS = [
     "pages": 369,
     "spineHeight": 169,
     "note": "",
-    "dateRead": "2026-10-26",
     "tone": "sky",
     "createdAt": "2026-10-26T12:00:00.000Z",
-    "spineColor": "#5C6E58"
+    "spineColor": "#5C6E58",
+    "dateFinished": "2026-10-26"
   },
   {
     "id": "gr-39893545",
@@ -129,10 +129,10 @@ window.GOODREADS_BOOKS = [
     "pages": 373,
     "spineHeight": 181,
     "note": "",
-    "dateRead": "2026-10-21",
     "tone": "clay",
     "createdAt": "2026-10-21T12:00:00.000Z",
-    "spineColor": "#6B846B"
+    "spineColor": "#6B846B",
+    "dateFinished": "2026-10-21"
   },
   {
     "id": "gr-61918816",
@@ -145,10 +145,10 @@ window.GOODREADS_BOOKS = [
     "pages": 398,
     "spineHeight": 193,
     "note": "",
-    "dateRead": "2026-10-08",
     "tone": "linen",
     "createdAt": "2026-10-08T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2026-10-08"
   },
   {
     "id": "gr-29589074",
@@ -161,10 +161,10 @@ window.GOODREADS_BOOKS = [
     "pages": 416,
     "spineHeight": 203,
     "note": "",
-    "dateRead": "2026-09-22",
     "tone": "sky",
     "createdAt": "2026-09-22T12:00:00.000Z",
-    "spineColor": "#9F6B5D"
+    "spineColor": "#9F6B5D",
+    "dateFinished": "2026-09-22"
   },
   {
     "id": "gr-21936809",
@@ -177,10 +177,10 @@ window.GOODREADS_BOOKS = [
     "pages": 320,
     "spineHeight": 171,
     "note": "",
-    "dateRead": "2026-08-29",
     "tone": "sky",
     "createdAt": "2026-08-29T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": "2026-08-29"
   },
   {
     "id": "gr-12820360",
@@ -193,10 +193,10 @@ window.GOODREADS_BOOKS = [
     "pages": 264,
     "spineHeight": 188,
     "note": "",
-    "dateRead": "2026-08-17",
     "tone": "eucalyptus",
     "createdAt": "2026-08-17T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2026-08-17"
   },
   {
     "id": "gr-58724801",
@@ -209,10 +209,10 @@ window.GOODREADS_BOOKS = [
     "pages": 302,
     "spineHeight": 190,
     "note": "",
-    "dateRead": "2026-08-11",
     "tone": "sage",
     "createdAt": "2026-08-11T12:00:00.000Z",
-    "spineColor": "#6B846B"
+    "spineColor": "#6B846B",
+    "dateFinished": "2026-08-11"
   },
   {
     "id": "gr-223001257",
@@ -225,10 +225,10 @@ window.GOODREADS_BOOKS = [
     "pages": 285,
     "spineHeight": 191,
     "note": "I just didn't want that correspondence to end.",
-    "dateRead": "2026-07-29",
     "tone": "slate",
     "createdAt": "2026-07-29T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2026-07-29"
   },
   {
     "id": "gr-53138099",
@@ -241,10 +241,10 @@ window.GOODREADS_BOOKS = [
     "pages": 368,
     "spineHeight": 186,
     "note": "",
-    "dateRead": "2026-07-16",
     "tone": "sky",
     "createdAt": "2026-07-16T12:00:00.000Z",
-    "spineColor": "#4E3B31"
+    "spineColor": "#4E3B31",
+    "dateFinished": "2026-07-16"
   },
   {
     "id": "gr-52578297",
@@ -257,10 +257,10 @@ window.GOODREADS_BOOKS = [
     "pages": 288,
     "spineHeight": 188,
     "note": "",
-    "dateRead": "2026-07-07",
     "tone": "slate",
     "createdAt": "2026-07-07T12:00:00.000Z",
-    "spineColor": "#9F6B5D"
+    "spineColor": "#9F6B5D",
+    "dateFinished": "2026-07-07"
   },
   {
     "id": "gr-231127044",
@@ -273,10 +273,10 @@ window.GOODREADS_BOOKS = [
     "pages": 352,
     "spineHeight": 183,
     "note": "",
-    "dateRead": "2026-06-21",
     "tone": "linen",
     "createdAt": "2026-06-21T12:00:00.000Z",
-    "spineColor": "#6B846B"
+    "spineColor": "#6B846B",
+    "dateFinished": "2026-06-21"
   },
   {
     "id": "gr-228256271",
@@ -289,10 +289,10 @@ window.GOODREADS_BOOKS = [
     "pages": 450,
     "spineHeight": 177,
     "note": "",
-    "dateRead": "2026-04-12",
     "tone": "slate",
     "createdAt": "2026-04-12T12:00:00.000Z",
-    "spineColor": "#9F6B5D"
+    "spineColor": "#9F6B5D",
+    "dateFinished": "2026-04-12"
   },
   {
     "id": "gr-62703226",
@@ -305,10 +305,10 @@ window.GOODREADS_BOOKS = [
     "pages": 383,
     "spineHeight": 186,
     "note": "",
-    "dateRead": "",
     "tone": "eucalyptus",
     "createdAt": "2026-01-29T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": ""
   },
   {
     "id": "gr-237252399",
@@ -321,10 +321,10 @@ window.GOODREADS_BOOKS = [
     "pages": 368,
     "spineHeight": 192,
     "note": "",
-    "dateRead": "",
     "tone": "slate",
     "createdAt": "2025-11-13T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": ""
   },
   {
     "id": "gr-221115923",
@@ -337,10 +337,10 @@ window.GOODREADS_BOOKS = [
     "pages": 385,
     "spineHeight": 174,
     "note": "",
-    "dateRead": "2025-09-29",
     "tone": "eucalyptus",
     "createdAt": "2025-09-29T12:00:00.000Z",
-    "spineColor": "#6B846B"
+    "spineColor": "#6B846B",
+    "dateFinished": "2025-09-29"
   },
   {
     "id": "gr-201145400",
@@ -353,10 +353,10 @@ window.GOODREADS_BOOKS = [
     "pages": 551,
     "spineHeight": 201,
     "note": "",
-    "dateRead": "2025-08-27",
     "tone": "clay",
     "createdAt": "2025-08-27T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2025-08-27"
   },
   {
     "id": "gr-176451879",
@@ -369,10 +369,10 @@ window.GOODREADS_BOOKS = [
     "pages": 340,
     "spineHeight": 187,
     "note": "",
-    "dateRead": "2025-07-18",
     "tone": "sky",
     "createdAt": "2025-07-18T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2025-07-18"
   },
   {
     "id": "gr-123429195",
@@ -385,10 +385,10 @@ window.GOODREADS_BOOKS = [
     "pages": 297,
     "spineHeight": 191,
     "note": "",
-    "dateRead": "2025-07-06",
     "tone": "sky",
     "createdAt": "2025-07-06T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2025-07-06"
   },
   {
     "id": "gr-228691356",
@@ -401,10 +401,10 @@ window.GOODREADS_BOOKS = [
     "pages": 416,
     "spineHeight": 194,
     "note": "",
-    "dateRead": "2025-07-02",
     "tone": "sky",
     "createdAt": "2025-07-02T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2025-07-02"
   },
   {
     "id": "gr-195820807",
@@ -417,10 +417,10 @@ window.GOODREADS_BOOKS = [
     "pages": 432,
     "spineHeight": 189,
     "note": "",
-    "dateRead": "2025-06-20",
     "tone": "linen",
     "createdAt": "2025-06-20T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": "2025-06-20"
   },
   {
     "id": "gr-58100280",
@@ -433,10 +433,10 @@ window.GOODREADS_BOOKS = [
     "pages": 306,
     "spineHeight": 173,
     "note": "",
-    "dateRead": "2025-06-04",
     "tone": "sky",
     "createdAt": "2025-06-04T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2025-06-04"
   },
   {
     "id": "gr-223688351",
@@ -449,10 +449,10 @@ window.GOODREADS_BOOKS = [
     "pages": 352,
     "spineHeight": 172,
     "note": "",
-    "dateRead": "2025-05-27",
     "tone": "sky",
     "createdAt": "2025-05-27T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2025-05-27"
   },
   {
     "id": "gr-58684524",
@@ -465,10 +465,10 @@ window.GOODREADS_BOOKS = [
     "pages": 389,
     "spineHeight": 185,
     "note": "",
-    "dateRead": "2025-05-22",
     "tone": "slate",
     "createdAt": "2025-05-22T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": "2025-05-22"
   },
   {
     "id": "gr-57795665",
@@ -481,10 +481,10 @@ window.GOODREADS_BOOKS = [
     "pages": 313,
     "spineHeight": 192,
     "note": "",
-    "dateRead": "2025-05-19",
     "tone": "slate",
     "createdAt": "2025-05-19T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2025-05-19"
   },
   {
     "id": "gr-27424547",
@@ -497,10 +497,10 @@ window.GOODREADS_BOOKS = [
     "pages": 384,
     "spineHeight": 184,
     "note": "",
-    "dateRead": "",
     "tone": "sky",
     "createdAt": "2025-05-17T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": ""
   },
   {
     "id": "gr-40670312",
@@ -513,10 +513,10 @@ window.GOODREADS_BOOKS = [
     "pages": 418,
     "spineHeight": 185,
     "note": "",
-    "dateRead": "2025-05-04",
     "tone": "sage",
     "createdAt": "2025-05-04T12:00:00.000Z",
-    "spineColor": "#4E3B31"
+    "spineColor": "#4E3B31",
+    "dateFinished": "2025-05-04"
   },
   {
     "id": "gr-39736045",
@@ -529,10 +529,10 @@ window.GOODREADS_BOOKS = [
     "pages": 272,
     "spineHeight": 194,
     "note": "",
-    "dateRead": "2025-05-01",
     "tone": "linen",
     "createdAt": "2025-05-01T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2025-05-01"
   },
   {
     "id": "gr-13526165",
@@ -545,10 +545,10 @@ window.GOODREADS_BOOKS = [
     "pages": 330,
     "spineHeight": 168,
     "note": "",
-    "dateRead": "2025-04-29",
     "tone": "sky",
     "createdAt": "2025-04-29T12:00:00.000Z",
-    "spineColor": "#9F6B5D"
+    "spineColor": "#9F6B5D",
+    "dateFinished": "2025-04-29"
   },
   {
     "id": "gr-52762903",
@@ -561,10 +561,10 @@ window.GOODREADS_BOOKS = [
     "pages": 388,
     "spineHeight": 186,
     "note": "",
-    "dateRead": "2025-04-27",
     "tone": "slate",
     "createdAt": "2025-04-27T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2025-04-27"
   },
   {
     "id": "gr-199070596",
@@ -577,10 +577,10 @@ window.GOODREADS_BOOKS = [
     "pages": 530,
     "spineHeight": 199,
     "note": "",
-    "dateRead": "2025-02-13",
     "tone": "clay",
     "createdAt": "2025-02-13T12:00:00.000Z",
-    "spineColor": "#2E4057"
+    "spineColor": "#2E4057",
+    "dateFinished": "2025-02-13"
   },
   {
     "id": "gr-24849026",
@@ -593,10 +593,10 @@ window.GOODREADS_BOOKS = [
     "pages": 378,
     "spineHeight": 178,
     "note": "",
-    "dateRead": "2024-12-01",
     "tone": "slate",
     "createdAt": "2024-12-01T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2024-12-01"
   },
   {
     "id": "gr-20409231",
@@ -609,10 +609,10 @@ window.GOODREADS_BOOKS = [
     "pages": 375,
     "spineHeight": 180,
     "note": "",
-    "dateRead": "2024-11-28",
     "tone": "slate",
     "createdAt": "2024-11-28T12:00:00.000Z",
-    "spineColor": "#9F6B5D"
+    "spineColor": "#9F6B5D",
+    "dateFinished": "2024-11-28"
   },
   {
     "id": "gr-13597723",
@@ -625,10 +625,10 @@ window.GOODREADS_BOOKS = [
     "pages": 308,
     "spineHeight": 192,
     "note": "",
-    "dateRead": "2024-11-26",
     "tone": "eucalyptus",
     "createdAt": "2024-11-26T12:00:00.000Z",
-    "spineColor": "#2E4057"
+    "spineColor": "#2E4057",
+    "dateFinished": "2024-11-26"
   },
   {
     "id": "gr-182484360",
@@ -641,10 +641,10 @@ window.GOODREADS_BOOKS = [
     "pages": 438,
     "spineHeight": 185,
     "note": "",
-    "dateRead": "2024-10-25",
     "tone": "linen",
     "createdAt": "2024-10-25T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": "2024-10-25"
   },
   {
     "id": "gr-91274427",
@@ -657,10 +657,10 @@ window.GOODREADS_BOOKS = [
     "pages": 304,
     "spineHeight": 181,
     "note": "",
-    "dateRead": "2024-10-23",
     "tone": "sage",
     "createdAt": "2024-10-23T12:00:00.000Z",
-    "spineColor": "#9F6B5D"
+    "spineColor": "#9F6B5D",
+    "dateFinished": "2024-10-23"
   },
   {
     "id": "gr-64623481",
@@ -673,10 +673,10 @@ window.GOODREADS_BOOKS = [
     "pages": 344,
     "spineHeight": 169,
     "note": "",
-    "dateRead": "2024-09-26",
     "tone": "linen",
     "createdAt": "2024-09-26T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2024-09-26"
   },
   {
     "id": "gr-61149872",
@@ -689,10 +689,10 @@ window.GOODREADS_BOOKS = [
     "pages": 388,
     "spineHeight": 167,
     "note": "",
-    "dateRead": "",
     "tone": "eucalyptus",
     "createdAt": "2024-09-09T12:00:00.000Z",
-    "spineColor": "#6B846B"
+    "spineColor": "#6B846B",
+    "dateFinished": ""
   },
   {
     "id": "gr-181344829",
@@ -705,10 +705,10 @@ window.GOODREADS_BOOKS = [
     "pages": 410,
     "spineHeight": 175,
     "note": "",
-    "dateRead": "2024-08-28",
     "tone": "eucalyptus",
     "createdAt": "2024-08-28T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2024-08-28"
   },
   {
     "id": "gr-63945326",
@@ -721,10 +721,10 @@ window.GOODREADS_BOOKS = [
     "pages": 47,
     "spineHeight": 171,
     "note": "",
-    "dateRead": "2024-08-22",
     "tone": "slate",
     "createdAt": "2024-08-22T12:00:00.000Z",
-    "spineColor": "#5C6E58"
+    "spineColor": "#5C6E58",
+    "dateFinished": "2024-08-22"
   },
   {
     "id": "gr-58690308",
@@ -737,10 +737,10 @@ window.GOODREADS_BOOKS = [
     "pages": 377,
     "spineHeight": 192,
     "note": "I love it 💞",
-    "dateRead": "2024-08-10",
     "tone": "slate",
     "createdAt": "2024-08-10T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2024-08-10"
   },
   {
     "id": "gr-59947696",
@@ -753,10 +753,10 @@ window.GOODREADS_BOOKS = [
     "pages": 416,
     "spineHeight": 187,
     "note": "",
-    "dateRead": "2024-07-26",
     "tone": "sky",
     "createdAt": "2024-07-26T12:00:00.000Z",
-    "spineColor": "#5C6E58"
+    "spineColor": "#5C6E58",
+    "dateFinished": "2024-07-26"
   },
   {
     "id": "gr-73968",
@@ -769,10 +769,10 @@ window.GOODREADS_BOOKS = [
     "pages": 224,
     "spineHeight": 173,
     "note": "",
-    "dateRead": "2024-07-24",
     "tone": "clay",
     "createdAt": "2024-07-24T12:00:00.000Z",
-    "spineColor": "#6B846B"
+    "spineColor": "#6B846B",
+    "dateFinished": "2024-07-24"
   },
   {
     "id": "gr-32620332",
@@ -785,10 +785,10 @@ window.GOODREADS_BOOKS = [
     "pages": 389,
     "spineHeight": 183,
     "note": "",
-    "dateRead": "2024-07-22",
     "tone": "eucalyptus",
     "createdAt": "2024-07-22T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2024-07-22"
   },
   {
     "id": "gr-123193218",
@@ -801,10 +801,10 @@ window.GOODREADS_BOOKS = [
     "pages": 348,
     "spineHeight": 194,
     "note": "",
-    "dateRead": "2024-07-16",
     "tone": "clay",
     "createdAt": "2024-07-16T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2024-07-16"
   },
   {
     "id": "gr-4603851",
@@ -817,10 +817,10 @@ window.GOODREADS_BOOKS = [
     "pages": 0,
     "spineHeight": 192,
     "note": "",
-    "dateRead": "2024-07-01",
     "tone": "slate",
     "createdAt": "2024-07-01T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2024-07-01"
   },
   {
     "id": "gr-199235727",
@@ -833,10 +833,10 @@ window.GOODREADS_BOOKS = [
     "pages": 400,
     "spineHeight": 191,
     "note": "I liked the family dynamics here.",
-    "dateRead": "2024-06-22",
     "tone": "eucalyptus",
     "createdAt": "2024-06-22T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2024-06-22"
   },
   {
     "id": "gr-62080187",
@@ -849,10 +849,10 @@ window.GOODREADS_BOOKS = [
     "pages": 286,
     "spineHeight": 168,
     "note": "",
-    "dateRead": "2024-06-13",
     "tone": "slate",
     "createdAt": "2024-06-13T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2024-06-13"
   },
   {
     "id": "gr-8217236",
@@ -865,10 +865,10 @@ window.GOODREADS_BOOKS = [
     "pages": 63,
     "spineHeight": 184,
     "note": "",
-    "dateRead": "2024-06-12",
     "tone": "sage",
     "createdAt": "2024-06-12T12:00:00.000Z",
-    "spineColor": "#5C6E58"
+    "spineColor": "#5C6E58",
+    "dateFinished": "2024-06-12"
   },
   {
     "id": "gr-62334530",
@@ -881,10 +881,10 @@ window.GOODREADS_BOOKS = [
     "pages": 390,
     "spineHeight": 180,
     "note": "",
-    "dateRead": "2024-06-09",
     "tone": "linen",
     "createdAt": "2024-06-09T12:00:00.000Z",
-    "spineColor": "#6B846B"
+    "spineColor": "#6B846B",
+    "dateFinished": "2024-06-09"
   },
   {
     "id": "gr-59651555",
@@ -897,10 +897,10 @@ window.GOODREADS_BOOKS = [
     "pages": 127,
     "spineHeight": 163,
     "note": "",
-    "dateRead": "2024-05-28",
     "tone": "slate",
     "createdAt": "2024-05-28T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2024-05-28"
   },
   {
     "id": "gr-45885495",
@@ -913,10 +913,10 @@ window.GOODREADS_BOOKS = [
     "pages": 308,
     "spineHeight": 184,
     "note": "",
-    "dateRead": "2024-05-24",
     "tone": "sky",
     "createdAt": "2024-05-24T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2024-05-24"
   },
   {
     "id": "gr-58065033",
@@ -929,10 +929,10 @@ window.GOODREADS_BOOKS = [
     "pages": 390,
     "spineHeight": 180,
     "note": "",
-    "dateRead": "2024-05-21",
     "tone": "eucalyptus",
     "createdAt": "2024-05-21T12:00:00.000Z",
-    "spineColor": "#5C6E58"
+    "spineColor": "#5C6E58",
+    "dateFinished": "2024-05-21"
   },
   {
     "id": "gr-62848145",
@@ -945,10 +945,10 @@ window.GOODREADS_BOOKS = [
     "pages": 311,
     "spineHeight": 188,
     "note": "",
-    "dateRead": "2024-05-17",
     "tone": "eucalyptus",
     "createdAt": "2024-05-17T12:00:00.000Z",
-    "spineColor": "#2E4057"
+    "spineColor": "#2E4057",
+    "dateFinished": "2024-05-17"
   },
   {
     "id": "gr-60556912",
@@ -961,10 +961,10 @@ window.GOODREADS_BOOKS = [
     "pages": 338,
     "spineHeight": 185,
     "note": "",
-    "dateRead": "2024-05-12",
     "tone": "clay",
     "createdAt": "2024-05-12T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2024-05-12"
   },
   {
     "id": "gr-59571699",
@@ -977,10 +977,10 @@ window.GOODREADS_BOOKS = [
     "pages": 368,
     "spineHeight": 172,
     "note": "",
-    "dateRead": "2024-01-23",
     "tone": "linen",
     "createdAt": "2024-01-23T12:00:00.000Z",
-    "spineColor": "#9F6B5D"
+    "spineColor": "#9F6B5D",
+    "dateFinished": "2024-01-23"
   },
   {
     "id": "gr-123423832",
@@ -993,10 +993,10 @@ window.GOODREADS_BOOKS = [
     "pages": 362,
     "spineHeight": 193,
     "note": "",
-    "dateRead": "2024-01-21",
     "tone": "eucalyptus",
     "createdAt": "2024-01-21T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2024-01-21"
   },
   {
     "id": "gr-35297426",
@@ -1009,10 +1009,10 @@ window.GOODREADS_BOOKS = [
     "pages": 356,
     "spineHeight": 172,
     "note": "",
-    "dateRead": "2024-01-02",
     "tone": "eucalyptus",
     "createdAt": "2024-01-02T12:00:00.000Z",
-    "spineColor": "#2E4057"
+    "spineColor": "#2E4057",
+    "dateFinished": "2024-01-02"
   },
   {
     "id": "gr-56905097",
@@ -1025,10 +1025,10 @@ window.GOODREADS_BOOKS = [
     "pages": 459,
     "spineHeight": 194,
     "note": "",
-    "dateRead": "2023-12-05",
     "tone": "sky",
     "createdAt": "2023-12-05T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2023-12-05"
   },
   {
     "id": "gr-56732449",
@@ -1041,10 +1041,10 @@ window.GOODREADS_BOOKS = [
     "pages": 373,
     "spineHeight": 189,
     "note": "For me it's a good novel which brings a smile to my face. That's it nothing complicated and a flawless simple romantic storyline.",
-    "dateRead": "2023-10-31",
     "tone": "sky",
     "createdAt": "2023-10-31T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2023-10-31"
   },
   {
     "id": "gr-51335759",
@@ -1057,10 +1057,10 @@ window.GOODREADS_BOOKS = [
     "pages": 446,
     "spineHeight": 192,
     "note": "Slow pace at first then it gets better eventually. I enjoyed reading it.",
-    "dateRead": "2023-10-20",
     "tone": "linen",
     "createdAt": "2023-10-20T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": "2023-10-20"
   },
   {
     "id": "gr-148966082",
@@ -1073,10 +1073,10 @@ window.GOODREADS_BOOKS = [
     "pages": 224,
     "spineHeight": 178,
     "note": "",
-    "dateRead": "",
     "tone": "eucalyptus",
     "createdAt": "2023-10-16T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": ""
   },
   {
     "id": "gr-177328651",
@@ -1089,10 +1089,10 @@ window.GOODREADS_BOOKS = [
     "pages": 184,
     "spineHeight": 190,
     "note": "",
-    "dateRead": "",
     "tone": "eucalyptus",
     "createdAt": "2023-10-16T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": ""
   },
   {
     "id": "gr-109075220",
@@ -1105,10 +1105,10 @@ window.GOODREADS_BOOKS = [
     "pages": 240,
     "spineHeight": 178,
     "note": "",
-    "dateRead": "",
     "tone": "clay",
     "createdAt": "2023-10-16T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": ""
   },
   {
     "id": "gr-130198959",
@@ -1121,10 +1121,10 @@ window.GOODREADS_BOOKS = [
     "pages": 300,
     "spineHeight": 195,
     "note": "",
-    "dateRead": "2023-10-16",
     "tone": "clay",
     "createdAt": "2023-10-16T12:00:00.000Z",
-    "spineColor": "#2E4057"
+    "spineColor": "#2E4057",
+    "dateFinished": "2023-10-16"
   },
   {
     "id": "gr-60375270",
@@ -1137,10 +1137,10 @@ window.GOODREADS_BOOKS = [
     "pages": 0,
     "spineHeight": 192,
     "note": "",
-    "dateRead": "",
     "tone": "clay",
     "createdAt": "2023-10-16T12:00:00.000Z",
-    "spineColor": "#5C6E58"
+    "spineColor": "#5C6E58",
+    "dateFinished": ""
   },
   {
     "id": "gr-59344312",
@@ -1153,10 +1153,10 @@ window.GOODREADS_BOOKS = [
     "pages": 336,
     "spineHeight": 188,
     "note": "I promise that I don't want to read any other CoHo books in my life. Her books aren't about anything but intimacy. I am feeling so mad after reading this one.",
-    "dateRead": "2023-08-28",
     "tone": "slate",
     "createdAt": "2023-08-28T12:00:00.000Z",
-    "spineColor": "#6B846B"
+    "spineColor": "#6B846B",
+    "dateFinished": "2023-08-28"
   },
   {
     "id": "gr-129529284",
@@ -1169,10 +1169,10 @@ window.GOODREADS_BOOKS = [
     "pages": 196,
     "spineHeight": 180,
     "note": "",
-    "dateRead": "",
     "tone": "slate",
     "createdAt": "2023-08-19T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": ""
   },
   {
     "id": "gr-60501819",
@@ -1185,10 +1185,10 @@ window.GOODREADS_BOOKS = [
     "pages": 448,
     "spineHeight": 198,
     "note": "",
-    "dateRead": "",
     "tone": "eucalyptus",
     "createdAt": "2023-08-16T12:00:00.000Z",
-    "spineColor": "#4E3B31"
+    "spineColor": "#4E3B31",
+    "dateFinished": ""
   },
   {
     "id": "gr-40916679",
@@ -1201,10 +1201,10 @@ window.GOODREADS_BOOKS = [
     "pages": 433,
     "spineHeight": 191,
     "note": "For me it was a breath taking crime thriller. I never felt bored while reading. Every chapter was full of mystery, action and suspense also it was totally unpredictable which I loved the most.",
-    "dateRead": "2023-08-14",
     "tone": "linen",
     "createdAt": "2023-08-14T12:00:00.000Z",
-    "spineColor": "#2E4057"
+    "spineColor": "#2E4057",
+    "dateFinished": "2023-08-14"
   },
   {
     "id": "gr-40097951",
@@ -1217,10 +1217,10 @@ window.GOODREADS_BOOKS = [
     "pages": 336,
     "spineHeight": 194,
     "note": "",
-    "dateRead": "2023-07-07",
     "tone": "sage",
     "createdAt": "2023-07-07T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2023-07-07"
   },
   {
     "id": "gr-24830381",
@@ -1233,10 +1233,10 @@ window.GOODREADS_BOOKS = [
     "pages": 355,
     "spineHeight": 189,
     "note": "",
-    "dateRead": "2023-06-04",
     "tone": "sky",
     "createdAt": "2023-06-04T12:00:00.000Z",
-    "spineColor": "#4E3B31"
+    "spineColor": "#4E3B31",
+    "dateFinished": "2023-06-04"
   },
   {
     "id": "gr-30658711",
@@ -1249,10 +1249,10 @@ window.GOODREADS_BOOKS = [
     "pages": 192,
     "spineHeight": 195,
     "note": "",
-    "dateRead": "2023-05-25",
     "tone": "eucalyptus",
     "createdAt": "2023-05-25T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": "2023-05-25"
   },
   {
     "id": "gr-123941766",
@@ -1265,10 +1265,10 @@ window.GOODREADS_BOOKS = [
     "pages": 356,
     "spineHeight": 171,
     "note": "",
-    "dateRead": "2023-04-04",
     "tone": "linen",
     "createdAt": "2023-04-04T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2023-04-04"
   },
   {
     "id": "gr-17665923",
@@ -1281,10 +1281,10 @@ window.GOODREADS_BOOKS = [
     "pages": 398,
     "spineHeight": 197,
     "note": "",
-    "dateRead": "2023-03-07",
     "tone": "clay",
     "createdAt": "2023-03-07T12:00:00.000Z",
-    "spineColor": "#2E4057"
+    "spineColor": "#2E4057",
+    "dateFinished": "2023-03-07"
   },
   {
     "id": "gr-27362503",
@@ -1297,10 +1297,10 @@ window.GOODREADS_BOOKS = [
     "pages": 386,
     "spineHeight": 181,
     "note": "",
-    "dateRead": "2023-01-07",
     "tone": "sage",
     "createdAt": "2023-01-07T12:00:00.000Z",
-    "spineColor": "#9F6B5D"
+    "spineColor": "#9F6B5D",
+    "dateFinished": "2023-01-07"
   },
   {
     "id": "gr-17696979",
@@ -1313,10 +1313,10 @@ window.GOODREADS_BOOKS = [
     "pages": 317,
     "spineHeight": 197,
     "note": "",
-    "dateRead": "2022-12-14",
     "tone": "sky",
     "createdAt": "2022-12-14T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2022-12-14"
   },
   {
     "id": "gr-24747148",
@@ -1329,10 +1329,10 @@ window.GOODREADS_BOOKS = [
     "pages": 320,
     "spineHeight": 166,
     "note": "",
-    "dateRead": "2022-12-07",
     "tone": "linen",
     "createdAt": "2022-12-07T12:00:00.000Z",
-    "spineColor": "#2E4057"
+    "spineColor": "#2E4057",
+    "dateFinished": "2022-12-07"
   },
   {
     "id": "gr-40121378",
@@ -1345,10 +1345,10 @@ window.GOODREADS_BOOKS = [
     "pages": 319,
     "spineHeight": 190,
     "note": "",
-    "dateRead": "2022-12-01",
     "tone": "sky",
     "createdAt": "2022-12-01T12:00:00.000Z",
-    "spineColor": "#9F6B5D"
+    "spineColor": "#9F6B5D",
+    "dateFinished": "2022-12-01"
   },
   {
     "id": "gr-4069",
@@ -1361,10 +1361,10 @@ window.GOODREADS_BOOKS = [
     "pages": 165,
     "spineHeight": 189,
     "note": "",
-    "dateRead": "2022-11-01",
     "tone": "eucalyptus",
     "createdAt": "2022-11-01T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2022-11-01"
   },
   {
     "id": "gr-18290401",
@@ -1377,10 +1377,10 @@ window.GOODREADS_BOOKS = [
     "pages": 215,
     "spineHeight": 181,
     "note": "",
-    "dateRead": "2022-09-10",
     "tone": "clay",
     "createdAt": "2022-09-10T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2022-09-10"
   },
   {
     "id": "gr-13099738",
@@ -1393,10 +1393,10 @@ window.GOODREADS_BOOKS = [
     "pages": 160,
     "spineHeight": 168,
     "note": "",
-    "dateRead": "2022-08-30",
     "tone": "slate",
     "createdAt": "2022-08-30T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2022-08-30"
   },
   {
     "id": "gr-11878168",
@@ -1409,10 +1409,10 @@ window.GOODREADS_BOOKS = [
     "pages": 88,
     "spineHeight": 178,
     "note": "",
-    "dateRead": "2022-08-27",
     "tone": "clay",
     "createdAt": "2022-08-27T12:00:00.000Z",
-    "spineColor": "#2E4057"
+    "spineColor": "#2E4057",
+    "dateFinished": "2022-08-27"
   },
   {
     "id": "gr-30780006",
@@ -1425,10 +1425,10 @@ window.GOODREADS_BOOKS = [
     "pages": 288,
     "spineHeight": 195,
     "note": "",
-    "dateRead": "2022-08-18",
     "tone": "eucalyptus",
     "createdAt": "2022-08-18T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2022-08-18"
   },
   {
     "id": "gr-18144590",
@@ -1441,10 +1441,10 @@ window.GOODREADS_BOOKS = [
     "pages": 182,
     "spineHeight": 174,
     "note": "",
-    "dateRead": "2022-08-05",
     "tone": "sage",
     "createdAt": "2022-08-05T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2022-08-05"
   },
   {
     "id": "gr-4894",
@@ -1457,10 +1457,10 @@ window.GOODREADS_BOOKS = [
     "pages": 98,
     "spineHeight": 192,
     "note": "",
-    "dateRead": "2022-08-04",
     "tone": "clay",
     "createdAt": "2022-08-04T12:00:00.000Z",
-    "spineColor": "#4E3B31"
+    "spineColor": "#4E3B31",
+    "dateFinished": "2022-08-04"
   },
   {
     "id": "gr-17665946",
@@ -1473,10 +1473,10 @@ window.GOODREADS_BOOKS = [
     "pages": 349,
     "spineHeight": 195,
     "note": "",
-    "dateRead": "2022-08-02",
     "tone": "sage",
     "createdAt": "2022-08-02T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2022-08-02"
   },
   {
     "id": "gr-17622285",
@@ -1489,10 +1489,10 @@ window.GOODREADS_BOOKS = [
     "pages": 272,
     "spineHeight": 183,
     "note": "",
-    "dateRead": "2022-07-10",
     "tone": "sage",
     "createdAt": "2022-07-10T12:00:00.000Z",
-    "spineColor": "#6B846B"
+    "spineColor": "#6B846B",
+    "dateFinished": "2022-07-10"
   },
   {
     "id": "gr-40591677",
@@ -1505,10 +1505,10 @@ window.GOODREADS_BOOKS = [
     "pages": 224,
     "spineHeight": 169,
     "note": "",
-    "dateRead": "2022-04-06",
     "tone": "slate",
     "createdAt": "2022-04-06T12:00:00.000Z",
-    "spineColor": "#9F6B5D"
+    "spineColor": "#9F6B5D",
+    "dateFinished": "2022-04-06"
   },
   {
     "id": "gr-58503121",
@@ -1521,10 +1521,10 @@ window.GOODREADS_BOOKS = [
     "pages": 62,
     "spineHeight": 187,
     "note": "",
-    "dateRead": "2022-03-08",
     "tone": "linen",
     "createdAt": "2022-03-08T12:00:00.000Z",
-    "spineColor": "#6B846B"
+    "spineColor": "#6B846B",
+    "dateFinished": "2022-03-08"
   },
   {
     "id": "gr-57908875",
@@ -1537,10 +1537,10 @@ window.GOODREADS_BOOKS = [
     "pages": 166,
     "spineHeight": 189,
     "note": "",
-    "dateRead": "2021-12-24",
     "tone": "clay",
     "createdAt": "2021-12-24T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2021-12-24"
   },
   {
     "id": "gr-57908871",
@@ -1553,10 +1553,10 @@ window.GOODREADS_BOOKS = [
     "pages": 239,
     "spineHeight": 195,
     "note": "",
-    "dateRead": "2021-12-04",
     "tone": "clay",
     "createdAt": "2021-12-04T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2021-12-04"
   },
   {
     "id": "gr-24747127",
@@ -1569,10 +1569,10 @@ window.GOODREADS_BOOKS = [
     "pages": 272,
     "spineHeight": 172,
     "note": "",
-    "dateRead": "2021-11-20",
     "tone": "eucalyptus",
     "createdAt": "2021-11-20T12:00:00.000Z",
-    "spineColor": "#E9DFCE"
+    "spineColor": "#E9DFCE",
+    "dateFinished": "2021-11-20"
   },
   {
     "id": "gr-57908867",
@@ -1585,10 +1585,10 @@ window.GOODREADS_BOOKS = [
     "pages": 145,
     "spineHeight": 188,
     "note": "",
-    "dateRead": "2021-10-18",
     "tone": "clay",
     "createdAt": "2021-10-18T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2021-10-18"
   },
   {
     "id": "gr-57908865",
@@ -1601,10 +1601,10 @@ window.GOODREADS_BOOKS = [
     "pages": 200,
     "spineHeight": 182,
     "note": "",
-    "dateRead": "2021-10-11",
     "tone": "sage",
     "createdAt": "2021-10-11T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": "2021-10-11"
   },
   {
     "id": "gr-37751937",
@@ -1617,10 +1617,10 @@ window.GOODREADS_BOOKS = [
     "pages": 120,
     "spineHeight": 194,
     "note": "",
-    "dateRead": "2021-09-02",
     "tone": "linen",
     "createdAt": "2021-09-02T12:00:00.000Z",
-    "spineColor": "#B8735B"
+    "spineColor": "#B8735B",
+    "dateFinished": "2021-09-02"
   },
   {
     "id": "gr-57908859",
@@ -1633,10 +1633,10 @@ window.GOODREADS_BOOKS = [
     "pages": 129,
     "spineHeight": 192,
     "note": "",
-    "dateRead": "2021-07-25",
     "tone": "linen",
     "createdAt": "2021-07-25T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": "2021-07-25"
   },
   {
     "id": "gr-44169475",
@@ -1649,10 +1649,10 @@ window.GOODREADS_BOOKS = [
     "pages": 240,
     "spineHeight": 189,
     "note": "",
-    "dateRead": "2020-08-15",
     "tone": "sky",
     "createdAt": "2020-08-15T12:00:00.000Z",
-    "spineColor": "#4E3B31"
+    "spineColor": "#4E3B31",
+    "dateFinished": "2020-08-15"
   },
   {
     "id": "gr-53929382",
@@ -1665,10 +1665,10 @@ window.GOODREADS_BOOKS = [
     "pages": 0,
     "spineHeight": 171,
     "note": "",
-    "dateRead": "2019-05-08",
     "tone": "linen",
     "createdAt": "2019-05-08T12:00:00.000Z",
-    "spineColor": "#6A8296"
+    "spineColor": "#6A8296",
+    "dateFinished": "2019-05-08"
   },
   {
     "id": "gr-62899472",
@@ -1681,10 +1681,10 @@ window.GOODREADS_BOOKS = [
     "pages": 0,
     "spineHeight": 174,
     "note": "",
-    "dateRead": "2019-03-05",
     "tone": "slate",
     "createdAt": "2019-03-05T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2019-03-05"
   },
   {
     "id": "gr-168160085",
@@ -1697,10 +1697,10 @@ window.GOODREADS_BOOKS = [
     "pages": 0,
     "spineHeight": 184,
     "note": "",
-    "dateRead": "2014-05-09",
     "tone": "clay",
     "createdAt": "2014-05-09T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2014-05-09"
   },
   {
     "id": "gr-24457025",
@@ -1713,10 +1713,10 @@ window.GOODREADS_BOOKS = [
     "pages": 144,
     "spineHeight": 185,
     "note": "",
-    "dateRead": "2014-02-25",
     "tone": "slate",
     "createdAt": "2014-02-25T12:00:00.000Z",
-    "spineColor": "#5C6E58"
+    "spineColor": "#5C6E58",
+    "dateFinished": "2014-02-25"
   },
   {
     "id": "gr-87085117",
@@ -1729,10 +1729,10 @@ window.GOODREADS_BOOKS = [
     "pages": 0,
     "spineHeight": 168,
     "note": "",
-    "dateRead": "2011-08-03",
     "tone": "sage",
     "createdAt": "2011-08-03T12:00:00.000Z",
-    "spineColor": "#7FA6C2"
+    "spineColor": "#7FA6C2",
+    "dateFinished": "2011-08-03"
   },
   {
     "id": "gr-167704302",
@@ -1745,9 +1745,9 @@ window.GOODREADS_BOOKS = [
     "pages": 0,
     "spineHeight": 187,
     "note": "",
-    "dateRead": "2009-04-20",
     "tone": "sage",
     "createdAt": "2009-04-20T12:00:00.000Z",
-    "spineColor": "#859882"
+    "spineColor": "#859882",
+    "dateFinished": "2009-04-20"
   }
 ];
