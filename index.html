@@ -183,8 +183,8 @@
                   <dd class="info-value">
                     <ul class="link-list">
                       <li>
-                        <!-- EDIT HERE: Replace # with your Goodreads profile URL -->
-                        <a href="https://www.goodreads.com" target="_blank" rel="noopener noreferrer" class="profile-link">
+                        <!-- EDIT HERE: Your Goodreads profile URL -->
+                        <a href="https://www.goodreads.com/farisabentasafir" target="_blank" rel="noopener noreferrer" class="profile-link">
                           <span>Goodreads</span>
                           <svg class="link-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                             <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -242,38 +242,55 @@
             </button>
           </div>
 
-          <!-- Filter Tabs -->
-          <div class="filter-bar" role="tablist" aria-label="Filter books by reading status">
-            <button
-              type="button"
-              class="filter-pill is-active"
-              id="filter-books-all"
-              data-filter="all"
-              role="tab"
-              aria-selected="true"
-            >
-              All <span class="filter-count" id="count-all">0</span>
-            </button>
-            <button
-              type="button"
-              class="filter-pill"
-              id="filter-books-reading"
-              data-filter="Currently Reading"
-              role="tab"
-              aria-selected="false"
-            >
-              Currently Reading <span class="filter-count" id="count-reading">0</span>
-            </button>
-            <button
-              type="button"
-              class="filter-pill"
-              id="filter-books-read"
-              data-filter="Read"
-              role="tab"
-              aria-selected="false"
-            >
-              Read <span class="filter-count" id="count-read">0</span>
-            </button>
+          <!-- Filter Tabs & Quiet Search -->
+          <div class="bookshelf-controls">
+            <div class="filter-bar" role="tablist" aria-label="Filter books by reading status">
+              <button
+                type="button"
+                class="filter-pill is-active"
+                id="filter-books-all"
+                data-filter="all"
+                role="tab"
+                aria-selected="true"
+              >
+                All <span class="filter-count" id="count-all">0</span>
+              </button>
+              <button
+                type="button"
+                class="filter-pill"
+                id="filter-books-reading"
+                data-filter="Currently Reading"
+                role="tab"
+                aria-selected="false"
+              >
+                Currently Reading <span class="filter-count" id="count-reading">0</span>
+              </button>
+              <button
+                type="button"
+                class="filter-pill"
+                id="filter-books-read"
+                data-filter="Read"
+                role="tab"
+                aria-selected="false"
+              >
+                Read <span class="filter-count" id="count-read">0</span>
+              </button>
+            </div>
+
+            <div class="bookshelf-search-wrap">
+              <svg class="bookshelf-search-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="5.25" stroke="currentColor" stroke-width="1.5" />
+                <path d="M12 12l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <label class="sr-only" for="bookshelf-search-input">Search books by title or author</label>
+              <input
+                type="search"
+                id="bookshelf-search-input"
+                class="bookshelf-search-input"
+                placeholder="Search title or author..."
+                autocomplete="off"
+              />
+            </div>
           </div>
 
           <!-- Visual Bookshelf Grid (populated by script.js) -->
@@ -535,6 +552,7 @@
           <h3 class="detail-title" id="detail-book-title"></h3>
           <p class="detail-author" id="detail-book-author"></p>
           <div class="detail-rating" id="detail-book-rating"></div>
+          <p class="detail-date-read" id="detail-book-date" hidden></p>
 
           <div class="detail-note-section">
             <h4 class="detail-note-heading">Personal Note</h4>
@@ -654,7 +672,8 @@
   <!-- Gentle Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Relative path for seamless GitHub Pages hosting -->
+  <!-- Relative paths for seamless GitHub Pages hosting -->
+  <script src="books-data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

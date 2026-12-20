@@ -607,15 +607,62 @@ a {
    TAB 2: WHAT I READ (Visual Bookshelf)
    ========================================================================== */
 
+.bookshelf-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.25rem;
+}
+
 .filter-bar {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-bottom: 2.25rem;
   padding: 0.3rem;
   background-color: var(--bg-warm-tint);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
+}
+
+.bookshelf-search-wrap {
+  position: relative;
+  flex: 0 1 260px;
+  min-width: 200px;
+}
+
+.bookshelf-search-icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.bookshelf-search-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.45rem 0.9rem 0.45rem 2.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--text-heading);
+  font-size: 0.875rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.bookshelf-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.bookshelf-search-input:focus {
+  outline: none;
+  border-color: var(--accent-sage);
+  box-shadow: 0 0 0 3px rgba(107, 132, 107, 0.14);
 }
 
 .filter-pill {
@@ -874,6 +921,13 @@ a {
 
 .star-char.is-filled {
   color: var(--star-filled);
+}
+
+.star-char.is-half {
+  background: linear-gradient(90deg, var(--star-filled) 50%, var(--star-empty) 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .unrated-label {
@@ -1554,6 +1608,16 @@ a {
   color: var(--text-muted);
 }
 
+.detail-date-read {
+  margin: -0.85rem 0 1.25rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.detail-date-read[hidden] {
+  display: none;
+}
+
 .detail-note-section {
   padding-top: 1.15rem;
   border-top: 1px solid var(--border);
@@ -1706,23 +1770,46 @@ a {
     right: 0.72rem;
   }
 
+  .bookshelf-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .bookshelf-search-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+  }
+
   .filter-bar {
     display: flex;
     flex-wrap: nowrap;
     width: 100%;
     overflow-x: auto;
+    scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    gap: 0.25rem;
-    padding: 0.28rem;
+    gap: 0.18rem;
+    padding: 0.24rem;
+  }
+
+  .filter-bar::-webkit-scrollbar {
+    display: none;
   }
 
   .filter-pill {
-    flex: 1 0 auto;
+    flex: 1 1 auto;
     justify-content: center;
-    padding: 0.42rem 0.65rem;
-    font-size: 0.81rem;
-    gap: 0.32rem;
+    padding: 0.38rem 0.48rem;
+    font-size: 0.78rem;
+    gap: 0.28rem;
     white-space: nowrap;
+  }
+
+  .filter-count {
+    font-size: 0.72rem;
+    padding: 0.06rem 0.36rem;
   }
 
   .site-main {

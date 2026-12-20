@@ -12,38 +12,19 @@
   const STORAGE_KEYS = {
     BOOKS: 'personalArchive.books.v1',
     THOUGHTS: 'personalArchive.thoughts.v1',
+    SEED_VERSION: 'personalArchive.seedVersion',
   };
 
   const COVER_TONES = ['sage', 'sky', 'eucalyptus', 'slate', 'linen', 'clay'];
 
-  // Two clearly marked starter examples shown only on first visit.
-  // Once edited or deleted, your own localStorage data takes over completely.
-  const STARTER_BOOKS = [
-    {
-      id: 'example-book-1',
-      title: 'The Remains of the Day',
-      author: 'Kazuo Ishiguro',
-      coverUrl: '',
-      status: 'Read',
-      rating: 5,
-      note: 'Example entry — click Edit or Delete anytime to replace this with a book from your own shelf.\n\nA quiet, restrained novel about memory, dignity, and the small moments we look back on.',
-      tone: 'sage',
-      isExample: true,
-      createdAt: '2026-01-10T10:00:00.000Z',
-    },
-    {
-      id: 'example-book-2',
-      title: 'Braiding Sweetgrass',
-      author: 'Robin Wall Kimmerer',
-      coverUrl: '',
-      status: 'Currently Reading',
-      rating: 4,
-      note: 'Example entry — feel free to edit or remove this placeholder book whenever you start adding your own.',
-      tone: 'sky',
-      isExample: true,
-      createdAt: '2026-01-12T10:00:00.000Z',
-    },
-  ];
+  const CURRENT_SEED_VERSION =
+    typeof window.GOODREADS_SEED_VERSION === 'string' && window.GOODREADS_SEED_VERSION
+      ? window.GOODREADS_SEED_VERSION
+      : 'default-v1';
+
+  const DEFAULT_BOOKS = Array.isArray(window.GOODREADS_BOOKS)
+    ? window.GOODREADS_BOOKS
+    : [];
 
   /* ------------------------------------------------------------------------
      Application State
@@ -51,6 +32,7 @@
   const state = {
     activeTab: 'about',
     bookFilter: 'all',
+    bookSearch: '',
     books: [],
     thoughts: [],
     selectedBookId: null,
@@ -76,6 +58,7 @@
     bookshelfGrid: document.getElementById('bookshelf-grid'),
     bookshelfEmpty: document.getElementById('bookshelf-empty'),
     bookshelfEmptyText: document.getElementById('bookshelf-empty-text'),
+    bookshelfSearchInput: document.getElementById('bookshelf-search-input'),
     filterButtons: Array.from(document.querySelectorAll('.filter-pill')),
     countAll: document.getElementById('count-all'),
     countReading: document.getElementById('count-reading'),
@@ -106,6 +89,7 @@
     detailBookTitle: document.getElementById('detail-book-title'),
     detailBookAuthor: document.getElementById('detail-book-author'),
     detailBookRating: document.getElementById('detail-book-rating'),
+    detailBookDate: document.getElementById('detail-book-date'),
     detailBookNote: document.getElementById('detail-book-note'),
     detailActionsDefault: document.getElementById('detail-actions-default'),
     detailEditBtn: document.getElementById('detail-edit-btn'),
@@ -155,8 +139,12 @@
     return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   }
 
-  function formatDate(isoString) {
-    const date = new Date(isoString);
+  function formatDate(dateInput) {
+    const raw = String(dateInput || '').trim();
+    if (!raw) return '';
+    // Keep YYYY-MM-DD dates timezone-stable by anchoring at noon UTC
+    const normalized = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T12:00:00Z` : raw;
+    const date = new Date(normalized);
     if (Number.isNaN(date.getTime())) {
       return '';
     }
@@ -225,20 +213,40 @@
   }
 
   /* ------------------------------------------------------------------------
-     Storage Layer
+     Storage Layer (with automatic migration from old starter examples)
   ------------------------------------------------------------------------ */
   function loadStateFromStorage() {
     try {
       const savedBooks = window.localStorage.getItem(STORAGE_KEYS.BOOKS);
+      const savedSeedVersion = window.localStorage.getItem(STORAGE_KEYS.SEED_VERSION);
+
       if (savedBooks === null) {
-        state.books = STARTER_BOOKS.map((book) => ({ ...book }));
+        state.books = DEFAULT_BOOKS.map(normalizeBook);
         saveBooks();
+        window.localStorage.setItem(STORAGE_KEYS.SEED_VERSION, CURRENT_SEED_VERSION);
       } else {
         const parsedBooks = JSON.parse(savedBooks);
-        state.books = Array.isArray(parsedBooks) ? parsedBooks.map(normalizeBook) : [];
+        const existingBooks = Array.isArray(parsedBooks)
+          ? parsedBooks.map(normalizeBook)
+          : [];
+
+        if (savedSeedVersion !== CURRENT_SEED_VERSION && DEFAULT_BOOKS.length > 0) {
+          // Migrate seamlessly: drop old example placeholders, keep any custom books, merge Goodreads seed
+          const mergedMap = new Map();
+          DEFAULT_BOOKS.map(normalizeBook).forEach((book) => mergedMap.set(book.id, book));
+          existingBooks
+            .filter((book) => !book.isExample)
+            .forEach((book) => mergedMap.set(book.id, book));
+
+          state.books = Array.from(mergedMap.values());
+          saveBooks();
+          window.localStorage.setItem(STORAGE_KEYS.SEED_VERSION, CURRENT_SEED_VERSION);
+        } else {
+          state.books = existingBooks;
+        }
       }
     } catch (_err) {
-      state.books = STARTER_BOOKS.map((book) => ({ ...book }));
+      state.books = DEFAULT_BOOKS.map(normalizeBook);
     }
 
     try {
@@ -278,8 +286,8 @@
     const status = raw && raw.status === 'Read' ? 'Read' : 'Currently Reading';
     const parsedRating = Number(raw && raw.rating);
     const rating =
-      Number.isFinite(parsedRating) && parsedRating >= 1 && parsedRating <= 5
-        ? Math.round(parsedRating)
+      Number.isFinite(parsedRating) && parsedRating >= 0.5 && parsedRating <= 5
+        ? Math.round(parsedRating * 2) / 2
         : 0;
 
     return {
@@ -290,6 +298,7 @@
       status,
       rating,
       note: String(raw && raw.note ? raw.note : '').trim(),
+      dateRead: String(raw && raw.dateRead ? raw.dateRead : '').trim(),
       tone: pickCoverTone(title, raw && raw.tone),
       isExample: Boolean(raw && raw.isExample),
       createdAt:
@@ -419,9 +428,17 @@
       img.src = book.coverUrl;
       img.alt = `Cover of ${book.title} by ${book.author}`;
       img.loading = 'lazy';
-      img.addEventListener('error', () => {
+
+      const fallbackToCloth = () => {
         wrap.innerHTML = '';
         wrap.appendChild(buildGeneratedCover(book));
+      };
+
+      img.addEventListener('error', fallbackToCloth);
+      img.addEventListener('load', () => {
+        if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
+          fallbackToCloth();
+        }
       });
       wrap.appendChild(img);
     } else {
@@ -435,7 +452,7 @@
     const row = document.createElement('div');
     row.className = showNumericText ? 'detail-rating' : 'book-rating-row';
 
-    if (!rating || rating < 1) {
+    if (!rating || rating < 0.5) {
       const unrated = document.createElement('span');
       unrated.className = 'unrated-label';
       unrated.textContent = 'Not yet rated';
@@ -446,7 +463,13 @@
     row.setAttribute('aria-label', `Rated ${rating} out of 5 stars`);
     for (let i = 1; i <= 5; i += 1) {
       const star = document.createElement('span');
-      star.className = `star-char${i <= rating ? ' is-filled' : ''}`;
+      let starClass = 'star-char';
+      if (rating >= i) {
+        starClass += ' is-filled';
+      } else if (rating >= i - 0.5) {
+        starClass += ' is-half';
+      }
+      star.className = starClass;
       star.setAttribute('aria-hidden', 'true');
       star.textContent = '★';
       row.appendChild(star);
@@ -494,11 +517,20 @@
       btn.setAttribute('aria-selected', String(isSelected));
     });
 
-    // Sort: Currently Reading first when viewing All, then newest added first
+    const query = state.bookSearch.trim().toLowerCase();
+
+    // Filter by shelf status & optional search, then sort Currently Reading first + newest first
     const filtered = state.books
       .filter((book) =>
         state.bookFilter === 'all' ? true : book.status === state.bookFilter
       )
+      .filter((book) => {
+        if (!query) return true;
+        return (
+          book.title.toLowerCase().includes(query) ||
+          book.author.toLowerCase().includes(query)
+        );
+      })
       .slice()
       .sort((a, b) => {
         if (state.bookFilter === 'all' && a.status !== b.status) {
@@ -511,7 +543,9 @@
 
     if (filtered.length === 0) {
       dom.bookshelfEmpty.hidden = false;
-      if (totalCount === 0) {
+      if (query) {
+        dom.bookshelfEmptyText.textContent = `No books matching "${state.bookSearch.trim()}".`;
+      } else if (totalCount === 0) {
         dom.bookshelfEmptyText.textContent =
           'Your bookshelf is waiting for its first volume.';
       } else if (state.bookFilter === 'Currently Reading') {
@@ -526,6 +560,7 @@
 
     dom.bookshelfEmpty.hidden = true;
 
+    const fragment = document.createDocumentFragment();
     filtered.forEach((book) => {
       const slot = document.createElement('article');
       slot.className = 'book-slot';
@@ -581,8 +616,10 @@
         }
       });
 
-      dom.bookshelfGrid.appendChild(slot);
+      fragment.appendChild(slot);
     });
+
+    dom.bookshelfGrid.appendChild(fragment);
   }
 
   /* ------------------------------------------------------------------------
@@ -591,9 +628,10 @@
   function setStarPickerValue(value) {
     const rating = Math.max(0, Math.min(5, Number(value) || 0));
     dom.bookRatingInput.value = String(rating);
+    const wholeHighlight = Math.floor(rating);
     dom.starButtons.forEach((btn) => {
       const starVal = Number(btn.dataset.star);
-      const isActive = starVal <= rating;
+      const isActive = starVal <= wholeHighlight;
       btn.classList.toggle('is-active', isActive);
       btn.classList.remove('is-hovered');
       btn.setAttribute('aria-pressed', String(starVal === rating));
@@ -673,6 +711,7 @@
       closeModal(dom.bookFormModal);
       showToast('Book updated.');
     } else {
+      const nowIso = new Date().toISOString();
       const newBook = {
         id: createId('book'),
         title,
@@ -681,9 +720,10 @@
         status,
         rating,
         note,
+        dateRead: status === 'Read' ? nowIso.slice(0, 10) : '',
         tone: pickCoverTone(title),
         isExample: false,
-        createdAt: new Date().toISOString(),
+        createdAt: nowIso,
       };
       state.books.unshift(newBook);
       saveBooks();
@@ -718,6 +758,17 @@
     dom.detailBookRating.replaceWith(ratingBlock);
     ratingBlock.id = 'detail-book-rating';
     dom.detailBookRating = ratingBlock;
+
+    if (dom.detailBookDate) {
+      const formattedReadDate = formatDate(book.dateRead);
+      if (formattedReadDate) {
+        dom.detailBookDate.textContent = `Finished ${formattedReadDate}`;
+        dom.detailBookDate.hidden = false;
+      } else {
+        dom.detailBookDate.textContent = '';
+        dom.detailBookDate.hidden = true;
+      }
+    }
 
     renderParagraphs(
       dom.detailBookNote,
@@ -1030,13 +1081,20 @@
       switchTab(readTabFromHash(), false);
     });
 
-    // Bookshelf filters & add triggers
+    // Bookshelf filters, search & add triggers
     dom.filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.bookFilter = btn.dataset.filter;
         renderBookshelf();
       });
     });
+
+    if (dom.bookshelfSearchInput) {
+      dom.bookshelfSearchInput.addEventListener('input', (event) => {
+        state.bookSearch = event.target.value;
+        renderBookshelf();
+      });
+    }
 
     dom.openAddBookBtn.addEventListener('click', () => openBookForm(null));
     dom.emptyAddBookBtn.addEventListener('click', () => openBookForm(null));
