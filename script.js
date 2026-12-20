@@ -1,6 +1,7 @@
 /* ==========================================================================
    Personal Archive & Reading Blog — Application Script
-   Pure vanilla JavaScript with localStorage persistence & JSON backup/sync.
+   Pure vanilla JavaScript with Physical Wooden Bookcase View, Cover Grid View,
+   localStorage persistence, and JSON backup/sync.
    ========================================================================== */
 
 (function () {
@@ -13,14 +14,24 @@
     BOOKS: 'personalArchive.books.v1',
     THOUGHTS: 'personalArchive.thoughts.v1',
     SEED_VERSION: 'personalArchive.seedVersion',
+    VIEW_MODE: 'personalArchive.booksViewMode',
   };
 
   const COVER_TONES = ['sage', 'sky', 'eucalyptus', 'slate', 'linen', 'clay'];
 
+  const SPINE_PRESETS = [
+    '#6B846B', // Sage Green
+    '#7FA6C2', // Soft Sky Blue
+    '#B8735B', // Muted Terracotta
+    '#E9DFCE', // Warm Cream
+    '#2E4057', // Deep Navy
+    '#4E3B31', // Warm Espresso
+  ];
+
   const CURRENT_SEED_VERSION =
     typeof window.GOODREADS_SEED_VERSION === 'string' && window.GOODREADS_SEED_VERSION
       ? window.GOODREADS_SEED_VERSION
-      : 'default-v1';
+      : 'default-v2';
 
   const DEFAULT_BOOKS = Array.isArray(window.GOODREADS_BOOKS)
     ? window.GOODREADS_BOOKS
@@ -31,6 +42,7 @@
   ------------------------------------------------------------------------ */
   const state = {
     activeTab: 'about',
+    viewMode: 'shelf', // 'shelf' | 'grid'
     bookFilter: 'all',
     bookSearch: '',
     books: [],
@@ -38,6 +50,7 @@
     selectedBookId: null,
     pendingImport: null,
     toastTimer: null,
+    resizeTimer: null,
   };
 
   /* ------------------------------------------------------------------------
@@ -53,8 +66,11 @@
       thoughts: document.getElementById('panel-thoughts'),
     },
 
-    // Bookshelf
+    // Bookshelf & View Toggle
     bookshelfSummary: document.getElementById('bookshelf-summary'),
+    viewToggleButtons: Array.from(document.querySelectorAll('.view-toggle-btn')),
+    bookcaseLegend: document.getElementById('bookcase-legend'),
+    bookcaseShelf: document.getElementById('bookcase-shelf'),
     bookshelfGrid: document.getElementById('bookshelf-grid'),
     bookshelfEmpty: document.getElementById('bookshelf-empty'),
     bookshelfEmptyText: document.getElementById('bookshelf-empty-text'),
@@ -65,6 +81,7 @@
     countRead: document.getElementById('count-read'),
     openAddBookBtn: document.getElementById('open-add-book-btn'),
     emptyAddBookBtn: document.getElementById('empty-add-book-btn'),
+    spineTooltip: document.getElementById('spine-tooltip'),
 
     // Book Form Modal
     bookFormModal: document.getElementById('book-form-modal'),
@@ -74,6 +91,13 @@
     bookTitleInput: document.getElementById('book-title-input'),
     bookAuthorInput: document.getElementById('book-author-input'),
     bookCoverInput: document.getElementById('book-cover-input'),
+    bookSpineImageInput: document.getElementById('book-spine-image-input'),
+    bookPagesInput: document.getElementById('book-pages-input'),
+    bookHeightInput: document.getElementById('book-height-input'),
+    bookSpineColorInput: document.getElementById('book-spine-color-input'),
+    bookCustomColorInput: document.getElementById('book-custom-color-input'),
+    colorSwatches: Array.from(document.querySelectorAll('.color-swatch')),
+    colorCustomWrap: document.querySelector('.color-custom-wrap'),
     bookRatingInput: document.getElementById('book-rating-input'),
     bookNoteInput: document.getElementById('book-note-input'),
     bookFormError: document.getElementById('book-form-error'),
@@ -139,10 +163,18 @@
     return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   }
 
+  function stableHash(str) {
+    let hash = 0;
+    const text = String(str || 'book');
+    for (let i = 0; i < text.length; i += 1) {
+      hash = (hash * 31 + text.charCodeAt(i)) % 100003;
+    }
+    return Math.abs(hash);
+  }
+
   function formatDate(dateInput) {
     const raw = String(dateInput || '').trim();
     if (!raw) return '';
-    // Keep YYYY-MM-DD dates timezone-stable by anchoring at noon UTC
     const normalized = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T12:00:00Z` : raw;
     const date = new Date(normalized);
     if (Number.isNaN(date.getTime())) {
@@ -159,20 +191,68 @@
     if (explicitTone && COVER_TONES.includes(explicitTone)) {
       return explicitTone;
     }
-    let hash = 0;
-    const str = String(seedText || 'book');
-    for (let i = 0; i < str.length; i += 1) {
-      hash = (hash * 31 + str.charCodeAt(i)) % 997;
+    return COVER_TONES[stableHash(seedText) % COVER_TONES.length];
+  }
+
+  function sanitizeHexColor(value, fallbackSeed) {
+    const str = String(value || '').trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(str)) {
+      return str.toUpperCase();
     }
-    return COVER_TONES[Math.abs(hash) % COVER_TONES.length];
+    return SPINE_PRESETS[stableHash(fallbackSeed) % SPINE_PRESETS.length];
+  }
+
+  function getSpineInkColor(hexColor) {
+    const hex = String(hexColor || '#6B846B').replace('#', '');
+    if (hex.length !== 6) return '#FAF6F0';
+    const r = parseInt(hex.slice(0, 2), 16) / 255;
+    const g = parseInt(hex.slice(2, 4), 16) / 255;
+    const b = parseInt(hex.slice(4, 6), 16) / 255;
+    const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+    return luminance > 0.68 ? '#3A322C' : '#FAF6F0';
+  }
+
+  function getSpineWidth(book, isCompact) {
+    const pages = Number(book.pages) || 0;
+    let width;
+    if (pages > 0) {
+      // Scale naturally from ~26px (thin/short) to ~48px (thick/550+ pages)
+      const clamped = Math.max(90, Math.min(600, pages));
+      width = Math.round(26 + ((clamped - 90) / (600 - 90)) * 22);
+    } else {
+      width = 28 + (stableHash(`${book.title}:w`) % 13);
+    }
+    if (isCompact) {
+      return Math.max(24, Math.min(42, Math.round(width * 0.9)));
+    }
+    return width;
+  }
+
+  function getSpineHeight(book, isCompact) {
+    const explicit = Number(book.spineHeight) || 0;
+    let height;
+    if (explicit >= 150 && explicit <= 220) {
+      height = Math.round(explicit);
+    } else {
+      height = 166 + (stableHash(`${book.title}:h`) % 36);
+      const pages = Number(book.pages) || 0;
+      if (pages >= 400) height = Math.min(205, height + 5);
+    }
+    if (isCompact) {
+      return Math.round(height * 0.88);
+    }
+    return height;
   }
 
   function sanitizeImageUrl(url) {
     const trimmed = String(url || '').trim();
     if (!trimmed) return '';
-    // Allow http(s) URLs or clean relative image paths; block javascript: or data: scripts
     if (/^https?:\/\//i.test(trimmed)) return trimmed;
-    if (/^(\.\/|images\/|assets\/|[a-zA-Z0-9_-]+\/)?[a-zA-Z0-9._/-]+\.(png|jpe?g|webp|gif|avif|svg)$/i.test(trimmed)) {
+    if (
+      /^(\.\/|images\/|assets\/|[a-zA-Z0-9_-]+\/)?[a-zA-Z0-9._/-]+\.(png|jpe?g|webp|gif|avif|svg)$/i.test(
+        trimmed
+      )
+    ) {
       return trimmed;
     }
     return '';
@@ -213,9 +293,18 @@
   }
 
   /* ------------------------------------------------------------------------
-     Storage Layer (with automatic migration from old starter examples)
+     Storage Layer (with seamless migration for enriched spine properties)
   ------------------------------------------------------------------------ */
   function loadStateFromStorage() {
+    try {
+      const savedView = window.localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
+      if (savedView === 'shelf' || savedView === 'grid') {
+        state.viewMode = savedView;
+      }
+    } catch (_err) {
+      state.viewMode = 'shelf';
+    }
+
     try {
       const savedBooks = window.localStorage.getItem(STORAGE_KEYS.BOOKS);
       const savedSeedVersion = window.localStorage.getItem(STORAGE_KEYS.SEED_VERSION);
@@ -231,12 +320,31 @@
           : [];
 
         if (savedSeedVersion !== CURRENT_SEED_VERSION && DEFAULT_BOOKS.length > 0) {
-          // Migrate seamlessly: drop old example placeholders, keep any custom books, merge Goodreads seed
-          const mergedMap = new Map();
-          DEFAULT_BOOKS.map(normalizeBook).forEach((book) => mergedMap.set(book.id, book));
+          // Merge enriched Goodreads metadata (pages, spineColor, spineHeight)
+          // while preserving user edits, notes, ratings, and custom books.
+          const defaultMap = new Map(
+            DEFAULT_BOOKS.map(normalizeBook).map((book) => [book.id, book])
+          );
+          const mergedMap = new Map(defaultMap);
+
           existingBooks
             .filter((book) => !book.isExample)
-            .forEach((book) => mergedMap.set(book.id, book));
+            .forEach((existing) => {
+              const seedMatch = defaultMap.get(existing.id);
+              if (seedMatch) {
+                mergedMap.set(existing.id, {
+                  ...seedMatch,
+                  ...existing,
+                  pages: existing.pages || seedMatch.pages,
+                  spineColor: existing.hasCustomSpineColor
+                    ? existing.spineColor
+                    : seedMatch.spineColor,
+                  spineHeight: existing.spineHeight || seedMatch.spineHeight,
+                });
+              } else {
+                mergedMap.set(existing.id, existing);
+              }
+            });
 
           state.books = Array.from(mergedMap.values());
           saveBooks();
@@ -280,6 +388,14 @@
     }
   }
 
+  function saveViewMode() {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.VIEW_MODE, state.viewMode);
+    } catch (_err) {
+      // Non-fatal
+    }
+  }
+
   function normalizeBook(raw) {
     const title = String(raw && raw.title ? raw.title : 'Untitled Book').trim();
     const author = String(raw && raw.author ? raw.author : 'Unknown Author').trim();
@@ -290,13 +406,32 @@
         ? Math.round(parsedRating * 2) / 2
         : 0;
 
+    const parsedPages = Number(raw && raw.pages);
+    const pages =
+      Number.isFinite(parsedPages) && parsedPages > 0
+        ? Math.min(3000, Math.round(parsedPages))
+        : 0;
+
+    const parsedHeight = Number(raw && raw.spineHeight);
+    const spineHeight =
+      Number.isFinite(parsedHeight) && parsedHeight >= 150 && parsedHeight <= 220
+        ? Math.round(parsedHeight)
+        : 0;
+
+    const spineColor = sanitizeHexColor(raw && raw.spineColor, title);
+
     return {
       id: raw && raw.id ? String(raw.id) : createId('book'),
       title,
       author,
       coverUrl: sanitizeImageUrl(raw && raw.coverUrl),
+      spineImageUrl: sanitizeImageUrl(raw && raw.spineImageUrl),
       status,
       rating,
+      pages,
+      spineColor,
+      spineHeight,
+      hasCustomSpineColor: Boolean(raw && raw.hasCustomSpineColor),
       note: String(raw && raw.note ? raw.note : '').trim(),
       dateRead: String(raw && raw.dateRead ? raw.dateRead : '').trim(),
       tone: pickCoverTone(title, raw && raw.tone),
@@ -328,6 +463,8 @@
     const nextTab = validTabs.includes(tabName) ? tabName : 'about';
     state.activeTab = nextTab;
 
+    hideSpineTooltip();
+
     dom.navTabs.forEach((btn) => {
       const isSelected = btn.dataset.tab === nextTab;
       btn.classList.toggle('is-active', isSelected);
@@ -339,6 +476,11 @@
       panel.hidden = !isActive;
       panel.classList.toggle('is-active', isActive);
     });
+
+    if (nextTab === 'reading' && state.viewMode === 'shelf') {
+      // Repack shelf rows once visible so measured container width is exact
+      window.requestAnimationFrame(() => renderBookshelf());
+    }
 
     if (updateHash && window.location.hash !== `#${nextTab}`) {
       if (window.history && window.history.replaceState) {
@@ -361,6 +503,7 @@
      Modal Management
   ------------------------------------------------------------------------ */
   function openModal(modalEl, focusEl) {
+    hideSpineTooltip();
     modalEl.hidden = false;
     document.body.classList.add('modal-open');
     if (focusEl) {
@@ -388,15 +531,26 @@
   }
 
   /* ------------------------------------------------------------------------
-     Bookshelf Rendering
+     Shared Book UI Builders
   ------------------------------------------------------------------------ */
   function buildGeneratedCover(book) {
-    const tone = pickCoverTone(book.title, book.tone);
     const cover = document.createElement('div');
-    cover.className = `generated-cover cover-tone-${tone}`;
+    const hasCustomColor = Boolean(book.spineColor);
+
+    if (hasCustomColor) {
+      cover.className = 'generated-cover';
+      cover.style.background = `linear-gradient(155deg, ${book.spineColor} 0%, ${book.spineColor}DD 100%)`;
+      cover.style.color = getSpineInkColor(book.spineColor);
+    } else {
+      const tone = pickCoverTone(book.title, book.tone);
+      cover.className = `generated-cover cover-tone-${tone}`;
+    }
 
     const inner = document.createElement('div');
     inner.className = 'generated-cover-inner';
+    if (hasCustomColor && getSpineInkColor(book.spineColor) === '#3A322C') {
+      inner.style.borderColor = 'rgba(58, 50, 44, 0.25)';
+    }
 
     const ornament = document.createElement('span');
     ornament.className = 'generated-cover-ornament';
@@ -406,10 +560,12 @@
     const titleEl = document.createElement('span');
     titleEl.className = 'generated-cover-title';
     titleEl.textContent = book.title;
+    if (hasCustomColor) titleEl.style.color = 'inherit';
 
     const authorEl = document.createElement('span');
     authorEl.className = 'generated-cover-author';
     authorEl.textContent = book.author;
+    if (hasCustomColor) authorEl.style.color = 'inherit';
 
     inner.appendChild(ornament);
     inner.appendChild(titleEl);
@@ -493,34 +649,62 @@
     return badge;
   }
 
-  function renderBookshelf() {
-    const totalCount = state.books.length;
-    const readingCount = state.books.filter((b) => b.status === 'Currently Reading').length;
-    const readCount = state.books.filter((b) => b.status === 'Read').length;
+  /* ------------------------------------------------------------------------
+     Floating Spine Tooltip (Desktop Hover / Keyboard Focus)
+  ------------------------------------------------------------------------ */
+  function showSpineTooltip(book, anchorEl) {
+    if (!dom.spineTooltip || !anchorEl) return;
 
-    dom.countAll.textContent = String(totalCount);
-    dom.countReading.textContent = String(readingCount);
-    dom.countRead.textContent = String(readCount);
+    dom.spineTooltip.innerHTML = '';
 
-    if (totalCount === 0) {
-      dom.bookshelfSummary.textContent =
-        'A personal shelf of books currently open and recently finished.';
-    } else {
-      const bookWord = totalCount === 1 ? 'book' : 'books';
-      dom.bookshelfSummary.textContent = `${totalCount} ${bookWord} on the shelf · ${readingCount} currently reading · ${readCount} read`;
+    const titleEl = document.createElement('p');
+    titleEl.className = 'spine-tooltip-title';
+    titleEl.textContent = book.title;
+
+    const authorEl = document.createElement('p');
+    authorEl.className = 'spine-tooltip-author';
+    authorEl.textContent = book.author;
+
+    const metaRow = document.createElement('div');
+    metaRow.className = 'spine-tooltip-meta';
+    metaRow.appendChild(buildRatingElement(book.rating, false));
+    metaRow.appendChild(buildStatusBadge(book.status));
+
+    dom.spineTooltip.appendChild(titleEl);
+    dom.spineTooltip.appendChild(authorEl);
+    dom.spineTooltip.appendChild(metaRow);
+
+    dom.spineTooltip.hidden = false;
+
+    const anchorRect = anchorEl.getBoundingClientRect();
+    const tipRect = dom.spineTooltip.getBoundingClientRect();
+    const margin = 10;
+
+    let left = anchorRect.left + anchorRect.width / 2 - tipRect.width / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - tipRect.width - margin, left));
+
+    let top = anchorRect.top - tipRect.height - 12;
+    if (top < 78) {
+      top = anchorRect.bottom + 10;
     }
 
-    // Update filter pills active state
-    dom.filterButtons.forEach((btn) => {
-      const isSelected = btn.dataset.filter === state.bookFilter;
-      btn.classList.toggle('is-active', isSelected);
-      btn.setAttribute('aria-selected', String(isSelected));
-    });
+    dom.spineTooltip.style.left = `${Math.round(left)}px`;
+    dom.spineTooltip.style.top = `${Math.round(top)}px`;
+  }
 
+  function hideSpineTooltip() {
+    if (dom.spineTooltip) {
+      dom.spineTooltip.hidden = true;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Bookshelf Rendering (Physical Wooden Bookcase View + Cover Grid View)
+  ------------------------------------------------------------------------ */
+  function getFilteredBooks() {
     const query = state.bookSearch.trim().toLowerCase();
 
-    // Filter by shelf status & optional search, then sort Currently Reading first + newest first
-    const filtered = state.books
+    return state.books
       .filter((book) =>
         state.bookFilter === 'all' ? true : book.status === state.bookFilter
       )
@@ -538,30 +722,150 @@
         }
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       });
+  }
 
-    dom.bookshelfGrid.innerHTML = '';
+  function buildSpineElement(book, width, height) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `book-spine${book.status === 'Currently Reading' ? ' is-reading' : ''}`;
+    btn.style.width = `${width}px`;
+    btn.style.height = `${height}px`;
+    btn.setAttribute(
+      'aria-label',
+      `${book.title} by ${book.author}${book.rating ? `, rated ${book.rating} of 5` : ''}, ${book.status}`
+    );
 
-    if (filtered.length === 0) {
-      dom.bookshelfEmpty.hidden = false;
-      if (query) {
-        dom.bookshelfEmptyText.textContent = `No books matching "${state.bookSearch.trim()}".`;
-      } else if (totalCount === 0) {
-        dom.bookshelfEmptyText.textContent =
-          'Your bookshelf is waiting for its first volume.';
-      } else if (state.bookFilter === 'Currently Reading') {
-        dom.bookshelfEmptyText.textContent =
-          'No books currently open. Add what you are reading next.';
-      } else {
-        dom.bookshelfEmptyText.textContent =
-          'No finished books in this section yet.';
-      }
-      return;
+    if (book.status === 'Currently Reading') {
+      const ribbon = document.createElement('span');
+      ribbon.className = 'spine-ribbon';
+      ribbon.setAttribute('aria-hidden', 'true');
+      btn.appendChild(ribbon);
     }
 
-    dom.bookshelfEmpty.hidden = true;
+    const surface = document.createElement('div');
+    surface.className = 'spine-surface';
+    const bgColor = sanitizeHexColor(book.spineColor, book.title);
+    const inkColor = getSpineInkColor(bgColor);
+    surface.style.setProperty('--spine-bg', bgColor);
+    surface.style.setProperty('--spine-ink', inkColor);
+
+    // Scale title font smoothly with spine thickness
+    const titleSize = width <= 28 ? '0.68rem' : width >= 40 ? '0.84rem' : '0.76rem';
+    surface.style.setProperty('--spine-title-size', titleSize);
+
+    if (book.spineImageUrl) {
+      surface.classList.add('has-spine-image');
+      surface.style.backgroundImage = `url("${book.spineImageUrl.replace(/"/g, '%22')}")`;
+    }
+
+    const textWrap = document.createElement('span');
+    textWrap.className = 'spine-text';
+
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'spine-title';
+    titleSpan.textContent = book.title;
+
+    const authorSpan = document.createElement('span');
+    authorSpan.className = 'spine-author';
+    authorSpan.textContent = book.author;
+
+    textWrap.appendChild(titleSpan);
+    textWrap.appendChild(authorSpan);
+    surface.appendChild(textWrap);
+    btn.appendChild(surface);
+
+    btn.addEventListener('mouseenter', () => {
+      if (window.matchMedia('(hover: hover)').matches) {
+        showSpineTooltip(book, btn);
+      }
+    });
+    btn.addEventListener('mouseleave', hideSpineTooltip);
+    btn.addEventListener('focus', () => showSpineTooltip(book, btn));
+    btn.addEventListener('blur', hideSpineTooltip);
+    btn.addEventListener('click', () => {
+      hideSpineTooltip();
+      openBookDetail(book.id);
+    });
+
+    return btn;
+  }
+
+  function renderShelfView(filteredBooks) {
+    dom.bookcaseShelf.innerHTML = '';
+
+    const isCompact = window.innerWidth <= 680;
+    const gap = isCompact ? 2.5 : 3;
+    const frameHorizontalInset = isCompact ? 48 : 68; // outer rails + bay padding + breathing room
+    const measuredWidth = dom.bookcaseShelf.clientWidth;
+    const fallbackWidth = Math.min(980, window.innerWidth - 32);
+    const availableRowWidth = Math.max(
+      210,
+      (measuredWidth > 120 ? measuredWidth : fallbackWidth) - frameHorizontalInset
+    );
+
+    // Pack books cleanly into wooden shelf rows so no book ever overflows
+    const rows = [];
+    let currentRow = [];
+    let currentWidth = 0;
+
+    filteredBooks.forEach((book) => {
+      const width = getSpineWidth(book, isCompact);
+      const height = getSpineHeight(book, isCompact);
+      const needed = currentRow.length === 0 ? width : width + gap;
+
+      if (currentRow.length > 0 && currentWidth + needed > availableRowWidth) {
+        rows.push(currentRow);
+        currentRow = [{ book, width, height }];
+        currentWidth = width;
+      } else {
+        currentRow.push({ book, width, height });
+        currentWidth += needed;
+      }
+    });
+
+    if (currentRow.length > 0) {
+      rows.push(currentRow);
+    }
 
     const fragment = document.createDocumentFragment();
-    filtered.forEach((book) => {
+
+    rows.forEach((rowItems) => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'bookcase-row';
+
+      const bayEl = document.createElement('div');
+      bayEl.className = 'bookcase-bay';
+
+      const shelfBooksEl = document.createElement('div');
+      shelfBooksEl.className = 'shelf-books';
+
+      rowItems.forEach(({ book, width, height }) => {
+        shelfBooksEl.appendChild(buildSpineElement(book, width, height));
+      });
+
+      const plankEl = document.createElement('div');
+      plankEl.className = 'bookcase-plank';
+      plankEl.setAttribute('aria-hidden', 'true');
+
+      bayEl.appendChild(shelfBooksEl);
+      rowEl.appendChild(bayEl);
+      rowEl.appendChild(plankEl);
+      fragment.appendChild(rowEl);
+    });
+
+    const basePlinth = document.createElement('div');
+    basePlinth.className = 'bookcase-base';
+    basePlinth.setAttribute('aria-hidden', 'true');
+    fragment.appendChild(basePlinth);
+
+    dom.bookcaseShelf.appendChild(fragment);
+  }
+
+  function renderGridView(filteredBooks) {
+    dom.bookshelfGrid.innerHTML = '';
+
+    const fragment = document.createDocumentFragment();
+    filteredBooks.forEach((book) => {
       const slot = document.createElement('article');
       slot.className = 'book-slot';
       slot.tabIndex = 0;
@@ -622,6 +926,78 @@
     dom.bookshelfGrid.appendChild(fragment);
   }
 
+  function renderBookshelf() {
+    hideSpineTooltip();
+
+    const totalCount = state.books.length;
+    const readingCount = state.books.filter((b) => b.status === 'Currently Reading').length;
+    const readCount = state.books.filter((b) => b.status === 'Read').length;
+
+    dom.countAll.textContent = String(totalCount);
+    dom.countReading.textContent = String(readingCount);
+    dom.countRead.textContent = String(readCount);
+
+    if (totalCount === 0) {
+      dom.bookshelfSummary.textContent =
+        'A personal shelf of books currently open and recently finished.';
+    } else {
+      const bookWord = totalCount === 1 ? 'book' : 'books';
+      dom.bookshelfSummary.textContent = `${totalCount} ${bookWord} on the shelf · ${readingCount} currently reading · ${readCount} read`;
+    }
+
+    // Sync view toggle buttons
+    dom.viewToggleButtons.forEach((btn) => {
+      const isSelected = btn.dataset.view === state.viewMode;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+    });
+
+    // Sync filter pill active states
+    dom.filterButtons.forEach((btn) => {
+      const isSelected = btn.dataset.filter === state.bookFilter;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-selected', String(isSelected));
+    });
+
+    const filtered = getFilteredBooks();
+    const query = state.bookSearch.trim();
+
+    if (filtered.length === 0) {
+      dom.bookcaseShelf.hidden = true;
+      dom.bookshelfGrid.hidden = true;
+      if (dom.bookcaseLegend) dom.bookcaseLegend.hidden = true;
+      dom.bookshelfEmpty.hidden = false;
+
+      if (query) {
+        dom.bookshelfEmptyText.textContent = `No books matching "${query}".`;
+      } else if (totalCount === 0) {
+        dom.bookshelfEmptyText.textContent =
+          'Your bookshelf is waiting for its first volume.';
+      } else if (state.bookFilter === 'Currently Reading') {
+        dom.bookshelfEmptyText.textContent =
+          'No books currently open. Add what you are reading next.';
+      } else {
+        dom.bookshelfEmptyText.textContent =
+          'No finished books in this section yet.';
+      }
+      return;
+    }
+
+    dom.bookshelfEmpty.hidden = true;
+
+    if (state.viewMode === 'shelf') {
+      dom.bookshelfGrid.hidden = true;
+      dom.bookcaseShelf.hidden = false;
+      if (dom.bookcaseLegend) dom.bookcaseLegend.hidden = false;
+      renderShelfView(filtered);
+    } else {
+      dom.bookcaseShelf.hidden = true;
+      if (dom.bookcaseLegend) dom.bookcaseLegend.hidden = true;
+      dom.bookshelfGrid.hidden = false;
+      renderGridView(filtered);
+    }
+  }
+
   /* ------------------------------------------------------------------------
      Book Add / Edit / Detail / Delete Flows
   ------------------------------------------------------------------------ */
@@ -638,6 +1014,26 @@
     });
   }
 
+  function setSpineColorPickerValue(hexValue) {
+    const normalized = sanitizeHexColor(hexValue, 'default');
+    dom.bookSpineColorInput.value = normalized;
+    if (dom.bookCustomColorInput) {
+      dom.bookCustomColorInput.value = normalized;
+    }
+
+    let matchedPreset = false;
+    dom.colorSwatches.forEach((swatch) => {
+      const isMatch = swatch.dataset.color.toUpperCase() === normalized;
+      swatch.classList.toggle('is-selected', isMatch);
+      swatch.setAttribute('aria-pressed', String(isMatch));
+      if (isMatch) matchedPreset = true;
+    });
+
+    if (dom.colorCustomWrap) {
+      dom.colorCustomWrap.classList.toggle('is-selected', !matchedPreset);
+    }
+  }
+
   function openBookForm(bookToEdit = null) {
     dom.bookFormError.hidden = true;
     dom.bookFormError.textContent = '';
@@ -649,19 +1045,31 @@
       dom.bookTitleInput.value = bookToEdit.title;
       dom.bookAuthorInput.value = bookToEdit.author;
       dom.bookCoverInput.value = bookToEdit.coverUrl || '';
+      dom.bookSpineImageInput.value = bookToEdit.spineImageUrl || '';
+      dom.bookPagesInput.value = bookToEdit.pages ? String(bookToEdit.pages) : '';
       dom.bookNoteInput.value = bookToEdit.note || '';
+
+      // Match height dropdown or default to Auto (0)
+      const heightOptions = ['0', '166', '184', '202'];
+      const heightStr = String(bookToEdit.spineHeight || 0);
+      dom.bookHeightInput.value = heightOptions.includes(heightStr) ? heightStr : '0';
 
       const statusRadio = dom.bookForm.querySelector(
         `input[name="bookStatus"][value="${bookToEdit.status}"]`
       );
       if (statusRadio) statusRadio.checked = true;
       setStarPickerValue(bookToEdit.rating || 0);
+      setSpineColorPickerValue(bookToEdit.spineColor || '#6B846B');
     } else {
       dom.bookFormTitle.textContent = 'Add a Book';
       dom.bookSubmitBtn.textContent = 'Save to Shelf';
       dom.bookForm.reset();
       dom.bookIdInput.value = '';
+      dom.bookHeightInput.value = '0';
       setStarPickerValue(0);
+      setSpineColorPickerValue(
+        SPINE_PRESETS[state.books.length % SPINE_PRESETS.length]
+      );
     }
 
     openModal(dom.bookFormModal, dom.bookTitleInput);
@@ -673,9 +1081,16 @@
     const author = dom.bookAuthorInput.value.trim();
     const rawCover = dom.bookCoverInput.value.trim();
     const coverUrl = sanitizeImageUrl(rawCover);
+    const rawSpineImage = dom.bookSpineImageInput.value.trim();
+    const spineImageUrl = sanitizeImageUrl(rawSpineImage);
     const statusInput = dom.bookForm.querySelector('input[name="bookStatus"]:checked');
     const status = statusInput ? statusInput.value : 'Currently Reading';
     const rating = Number(dom.bookRatingInput.value) || 0;
+    const pagesVal = Number(dom.bookPagesInput.value);
+    const pages =
+      Number.isFinite(pagesVal) && pagesVal > 0 ? Math.min(3000, Math.round(pagesVal)) : 0;
+    const heightVal = Number(dom.bookHeightInput.value) || 0;
+    const spineColor = sanitizeHexColor(dom.bookSpineColorInput.value, title);
     const note = dom.bookNoteInput.value.trim();
     const existingId = dom.bookIdInput.value.trim();
 
@@ -687,7 +1102,14 @@
 
     if (rawCover && !coverUrl) {
       dom.bookFormError.textContent =
-        'Please use a valid image link starting with https:// or leave the cover field blank.';
+        'Please use a valid cover image link starting with https:// or leave it blank.';
+      dom.bookFormError.hidden = false;
+      return;
+    }
+
+    if (rawSpineImage && !spineImageUrl) {
+      dom.bookFormError.textContent =
+        'Please use a valid spine image link starting with https:// or leave it blank.';
       dom.bookFormError.hidden = false;
       return;
     }
@@ -695,13 +1117,19 @@
     if (existingId) {
       const idx = state.books.findIndex((b) => b.id === existingId);
       if (idx !== -1) {
+        const prev = state.books[idx];
         state.books[idx] = {
-          ...state.books[idx],
+          ...prev,
           title,
           author,
           coverUrl,
+          spineImageUrl,
           status,
           rating,
+          pages,
+          spineColor,
+          hasCustomSpineColor: true,
+          spineHeight: heightVal || prev.spineHeight || 0,
           note,
           isExample: false,
         };
@@ -717,8 +1145,13 @@
         title,
         author,
         coverUrl,
+        spineImageUrl,
         status,
         rating,
+        pages,
+        spineColor,
+        hasCustomSpineColor: true,
+        spineHeight: heightVal,
         note,
         dateRead: status === 'Read' ? nowIso.slice(0, 10) : '',
         tone: pickCoverTone(title),
@@ -760,9 +1193,13 @@
     dom.detailBookRating = ratingBlock;
 
     if (dom.detailBookDate) {
+      const metaParts = [];
+      if (book.pages > 0) metaParts.push(`${book.pages} pages`);
       const formattedReadDate = formatDate(book.dateRead);
-      if (formattedReadDate) {
-        dom.detailBookDate.textContent = `Finished ${formattedReadDate}`;
+      if (formattedReadDate) metaParts.push(`Finished ${formattedReadDate}`);
+
+      if (metaParts.length > 0) {
+        dom.detailBookDate.textContent = metaParts.join(' · ');
         dom.detailBookDate.hidden = false;
       } else {
         dom.detailBookDate.textContent = '';
@@ -770,11 +1207,7 @@
       }
     }
 
-    renderParagraphs(
-      dom.detailBookNote,
-      book.note,
-      'No personal notes added yet.'
-    );
+    renderParagraphs(dom.detailBookNote, book.note, 'No personal notes added yet.');
 
     // Reset inline delete confirmation
     dom.detailActionsDefault.hidden = false;
@@ -853,7 +1286,6 @@
       renderParagraphs(bodyEl, thought.body, '');
       card.appendChild(bodyEl);
 
-      // Gentle inline delete confirmation inside each thought card
       const confirmBar = document.createElement('div');
       confirmBar.className = 'thought-delete-bar';
       confirmBar.hidden = true;
@@ -969,7 +1401,7 @@
   function exportBackupJson() {
     const payload = {
       app: 'personal-archive',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       books: state.books,
       thoughts: state.thoughts,
@@ -993,7 +1425,6 @@
 
   function handleImportFileSelected(event) {
     const file = event.target.files && event.target.files[0];
-    // Reset file input so selecting the same file again still triggers change
     event.target.value = '';
     if (!file) return;
 
@@ -1042,7 +1473,6 @@
       state.books = incomingBooks;
       state.thoughts = incomingThoughts;
     } else {
-      // Merge: preserve existing items and add or update by id
       const bookMap = new Map(state.books.map((b) => [b.id, b]));
       incomingBooks.forEach((book) => bookMap.set(book.id, book));
       state.books = Array.from(bookMap.values());
@@ -1081,6 +1511,29 @@
       switchTab(readTabFromHash(), false);
     });
 
+    // Repack physical wooden shelves cleanly on viewport resize
+    window.addEventListener('resize', () => {
+      hideSpineTooltip();
+      if (state.activeTab === 'reading' && state.viewMode === 'shelf') {
+        if (state.resizeTimer) window.clearTimeout(state.resizeTimer);
+        state.resizeTimer = window.setTimeout(() => renderBookshelf(), 120);
+      }
+    });
+
+    window.addEventListener('scroll', hideSpineTooltip, { passive: true });
+
+    // Shelf View / Grid View toggle
+    dom.viewToggleButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextView = btn.dataset.view === 'grid' ? 'grid' : 'shelf';
+        if (state.viewMode !== nextView) {
+          state.viewMode = nextView;
+          saveViewMode();
+          renderBookshelf();
+        }
+      });
+    });
+
     // Bookshelf filters, search & add triggers
     dom.filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1099,6 +1552,19 @@
     dom.openAddBookBtn.addEventListener('click', () => openBookForm(null));
     dom.emptyAddBookBtn.addEventListener('click', () => openBookForm(null));
     dom.bookForm.addEventListener('submit', handleBookFormSubmit);
+
+    // Interactive Spine Color swatches + custom color input
+    dom.colorSwatches.forEach((swatch) => {
+      swatch.addEventListener('click', () => {
+        setSpineColorPickerValue(swatch.dataset.color);
+      });
+    });
+
+    if (dom.bookCustomColorInput) {
+      dom.bookCustomColorInput.addEventListener('input', (event) => {
+        setSpineColorPickerValue(event.target.value);
+      });
+    }
 
     // Interactive star picker
     dom.starButtons.forEach((btn) => {

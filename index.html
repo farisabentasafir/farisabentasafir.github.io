@@ -511,10 +511,46 @@
                 A personal shelf of books currently open and recently finished.
               </p>
             </div>
-            <button type="button" class="btn btn-primary" id="open-add-book-btn">
-              <span class="btn-plus" aria-hidden="true">+</span>
-              <span>Add Book</span>
-            </button>
+
+            <div class="section-top-actions">
+              <div class="view-toggle" role="group" aria-label="Bookshelf layout view">
+                <button
+                  type="button"
+                  class="view-toggle-btn is-active"
+                  id="view-toggle-shelf"
+                  data-view="shelf"
+                  aria-pressed="true"
+                >
+                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <rect x="2.5" y="3" width="3.2" height="11" rx="0.8" stroke="currentColor" stroke-width="1.35" />
+                    <rect x="7.4" y="4.5" width="3.2" height="9.5" rx="0.8" stroke="currentColor" stroke-width="1.35" />
+                    <rect x="12.3" y="2.2" width="3.2" height="11.8" rx="0.8" stroke="currentColor" stroke-width="1.35" />
+                    <path d="M1.5 15.5h15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                  </svg>
+                  <span>Shelf View</span>
+                </button>
+                <button
+                  type="button"
+                  class="view-toggle-btn"
+                  id="view-toggle-grid"
+                  data-view="grid"
+                  aria-pressed="false"
+                >
+                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <rect x="2.5" y="2.5" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.35" />
+                    <rect x="10.3" y="2.5" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.35" />
+                    <rect x="2.5" y="10.3" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.35" />
+                    <rect x="10.3" y="10.3" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.35" />
+                  </svg>
+                  <span>Grid View</span>
+                </button>
+              </div>
+
+              <button type="button" class="btn btn-primary" id="open-add-book-btn">
+                <span class="btn-plus" aria-hidden="true">+</span>
+                <span>Add Book</span>
+              </button>
+            </div>
           </div>
 
           <!-- Filter Tabs & Quiet Search -->
@@ -568,8 +604,17 @@
             </div>
           </div>
 
-          <!-- Visual Bookshelf Grid (populated by script.js) -->
-          <div class="bookshelf-grid" id="bookshelf-grid" aria-live="polite"></div>
+          <!-- Subtle Shelf Legend (shown in Shelf View) -->
+          <p class="bookcase-legend" id="bookcase-legend">
+            <span class="legend-ribbon" aria-hidden="true"></span>
+            <span>Ribbon marks Currently Reading &middot; Hover or tap any spine to open</span>
+          </p>
+
+          <!-- Physical Wooden Bookcase View (upright spines, populated by script.js) -->
+          <div class="bookcase-frame" id="bookcase-shelf" aria-live="polite"></div>
+
+          <!-- Classic Cover Grid View (populated by script.js) -->
+          <div class="bookshelf-grid" id="bookshelf-grid" aria-live="polite" hidden></div>
 
           <!-- Empty State for Bookshelf -->
           <div class="empty-state" id="bookshelf-empty" hidden>
@@ -741,20 +786,6 @@
           />
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="book-cover-input">Cover Image URL <span class="optional-mark">(optional)</span></label>
-          <input
-            type="url"
-            id="book-cover-input"
-            class="form-input"
-            placeholder="https://... (leave blank for a cloth-bound cover)"
-            autocomplete="off"
-          />
-          <p class="form-hint">
-            Leave blank to automatically generate a pastel sage or sky-blue book cover.
-          </p>
-        </div>
-
         <div class="form-row-two">
           <div class="form-group">
             <span class="form-label" id="book-status-label">Status</span>
@@ -785,11 +816,78 @@
         </div>
 
         <div class="form-group">
+          <span class="form-label" id="book-spine-color-label">Spine Color</span>
+          <div class="color-picker-row" role="radiogroup" aria-labelledby="book-spine-color-label">
+            <button type="button" class="color-swatch is-selected" data-color="#6B846B" style="background-color: #6B846B;" title="Sage Green" aria-label="Sage Green"></button>
+            <button type="button" class="color-swatch" data-color="#7FA6C2" style="background-color: #7FA6C2;" title="Soft Sky Blue" aria-label="Soft Sky Blue"></button>
+            <button type="button" class="color-swatch" data-color="#B8735B" style="background-color: #B8735B;" title="Muted Terracotta" aria-label="Muted Terracotta"></button>
+            <button type="button" class="color-swatch color-swatch-light" data-color="#E9DFCE" style="background-color: #E9DFCE;" title="Warm Cream" aria-label="Warm Cream"></button>
+            <button type="button" class="color-swatch" data-color="#2E4057" style="background-color: #2E4057;" title="Deep Navy" aria-label="Deep Navy"></button>
+            <button type="button" class="color-swatch" data-color="#4E3B31" style="background-color: #4E3B31;" title="Warm Espresso" aria-label="Warm Espresso"></button>
+            <label class="color-custom-wrap" title="Choose a custom spine color">
+              <input type="color" id="book-custom-color-input" class="color-custom-input" value="#6B846B" aria-label="Custom spine color" />
+              <span class="color-custom-label">Custom</span>
+            </label>
+          </div>
+          <input type="hidden" id="book-spine-color-input" value="#6B846B" />
+        </div>
+
+        <div class="form-row-two">
+          <div class="form-group">
+            <label class="form-label" for="book-pages-input">Page Count <span class="optional-mark">(optional)</span></label>
+            <input
+              type="number"
+              id="book-pages-input"
+              class="form-input"
+              min="20"
+              max="2000"
+              step="1"
+              placeholder="e.g., 320 (sizes thickness)"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="book-height-input">Spine Height <span class="optional-mark">(optional)</span></label>
+            <select id="book-height-input" class="form-input form-select">
+              <option value="0">Auto</option>
+              <option value="166">Short (pocket)</option>
+              <option value="184">Medium (standard)</option>
+              <option value="202">Tall (hardcover)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-two">
+          <div class="form-group">
+            <label class="form-label" for="book-cover-input">Cover Image URL <span class="optional-mark">(optional)</span></label>
+            <input
+              type="url"
+              id="book-cover-input"
+              class="form-input"
+              placeholder="https://..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="book-spine-image-input">Spine Image URL <span class="optional-mark">(optional)</span></label>
+            <input
+              type="url"
+              id="book-spine-image-input"
+              class="form-input"
+              placeholder="https://..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
           <label class="form-label" for="book-note-input">Personal Note or Review <span class="optional-mark">(optional)</span></label>
           <textarea
             id="book-note-input"
             class="form-textarea"
-            rows="4"
+            rows="3"
             placeholder="A favorite passage, how it made you feel, or a few quiet impressions..."
           ></textarea>
         </div>
@@ -943,6 +1041,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Floating Book Spine Hover Tooltip -->
+  <div class="spine-tooltip" id="spine-tooltip" role="tooltip" hidden></div>
 
   <!-- Gentle Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
