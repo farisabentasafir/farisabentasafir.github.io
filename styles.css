@@ -367,8 +367,17 @@ a {
 }
 
 /* ==========================================================================
-   TAB 1: ABOUT (Personal Profile)
+   TAB 1: WHO I'M (Personal Profile)
    ========================================================================== */
+
+.section-eyebrow {
+  margin: 0 0 1.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-sage-text);
+}
 
 .about-hero {
   display: flex;
@@ -630,6 +639,99 @@ a {
   border-radius: 50%;
   background-color: var(--accent-sage);
   opacity: 0.75;
+}
+
+/* Publications Section */
+.block-header-with-intro {
+  margin-bottom: 1rem;
+}
+
+.block-intro {
+  margin: 0.4rem 0 0;
+  font-size: 0.94rem;
+  color: var(--text-body);
+}
+
+.publications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.publication-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.65rem;
+  box-shadow: var(--shadow-soft);
+  transition: border-color var(--transition);
+}
+
+.publication-card:hover {
+  border-color: var(--border-strong);
+}
+
+.publication-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.pub-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.68rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.pub-type-journal {
+  background-color: var(--accent-sage-soft);
+  color: var(--accent-sage-text);
+}
+
+.pub-type-conference {
+  background-color: var(--accent-sky-soft);
+  color: var(--accent-sky-text);
+}
+
+.publication-year {
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.publication-title {
+  margin: 0 0 0.28rem;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--text-heading);
+}
+
+.publication-venue {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-body);
+}
+
+.publication-link {
+  margin-top: 0.65rem;
+  font-size: 0.86rem;
+}
+
+.publication-link-placeholder {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--text-muted);
 }
 
 /* Skills Rows & Tags */
@@ -2036,7 +2138,8 @@ a {
     padding: 1.25rem;
   }
 
-  .entry-item {
+  .entry-item,
+  .publication-card {
     padding: 1.25rem;
   }
 
