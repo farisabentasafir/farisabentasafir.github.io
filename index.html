@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- EDIT HERE: Update your browser tab title and short site description -->
+  <title>Your Name — Personal Archive &amp; Reading Notes</title>
+  <meta
+    name="description"
+    content="A quiet personal corner for my profile, bookshelf, and unpolished thoughts."
+  />
+
+  <!-- Minimal inline leaf/book favicon (no external file needed) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236B846B'/%3E%3Cpath d='M9 10.5C9 9.67 9.67 9 10.5 9h5.2c1.27 0 2.3.93 2.3 2.1V23c0-.83-.78-1.5-1.75-1.5H10.5C9.67 21.5 9 20.83 9 20V10.5zm14 0c0-.83-.67-1.5-1.5-1.5h-3.2c-1.27 0-2.3.93-2.3 2.1V23c0-.83.78-1.5 1.75-1.5h3.75c.83 0 1.5-.67 1.5-1.5v-9.5z' fill='none' stroke='%23FAF6F0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+
+  <!-- Google Fonts: Lora (classic serif) + DM Sans (clean sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Relative path for seamless GitHub Pages hosting -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <!-- ============================================================
+         STICKY HEADER & NAVIGATION
+    ============================================================ -->
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <!-- EDIT HERE: Replace "Your Name" with your own name -->
+        <a href="#about" class="brand-name" id="brand-home-link" data-tab-link="about">
+          Your Name
+        </a>
+
+        <nav class="main-nav" aria-label="Primary navigation" role="tablist">
+          <button
+            type="button"
+            class="nav-tab is-active"
+            id="tab-btn-about"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-about"
+            data-tab="about"
+          >
+            About
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            id="tab-btn-reading"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-reading"
+            data-tab="reading"
+          >
+            What I Read
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            id="tab-btn-thoughts"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-thoughts"
+            data-tab="thoughts"
+          >
+            What's on My Mind
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         MAIN CONTENT AREA
+    ============================================================ -->
+    <main class="site-main" id="main-content">
+      <!-- ==========================================================
+           TAB 1: ABOUT (Personal Profile)
+      ========================================================== -->
+      <section
+        class="tab-panel is-active"
+        id="panel-about"
+        role="tabpanel"
+        aria-labelledby="tab-btn-about"
+      >
+        <div class="about-container">
+          <!-- Hero / Intro -->
+          <div class="about-hero">
+            <!-- EDIT HERE: Optional Circular Profile Photo
+                 To add your own photo:
+                 1. Upload an image file (e.g. "profile.jpg") into the same folder as index.html.
+                 2. Uncomment the <img> tag below and delete or comment out the <div class="avatar-placeholder"> block.
+            -->
+            <div class="avatar-frame">
+              <!-- <img src="profile.jpg" alt="Portrait of Your Name" class="avatar-photo" /> -->
+              <div class="avatar-placeholder" aria-hidden="true" title="Optional profile photo slot">
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="32" cy="24" r="10.5" stroke="currentColor" stroke-width="1.6" />
+                  <path
+                    d="M15 51c2.5-8.5 9.2-13 17-13s14.5 4.5 17 13"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span class="avatar-hint">Photo</span>
+              </div>
+            </div>
+
+            <div class="hero-copy">
+              <!-- EDIT HERE: Your Name -->
+              <h1 class="hero-name">Your Name</h1>
+
+              <!-- EDIT HERE: Your short 2-3 line bio -->
+              <p class="hero-bio">
+                Write a short two- or three-line introduction about yourself here.
+                Share what you are learning, what draws your curiosity, or what you hope
+                to collect in this quiet corner of the web.
+              </p>
+            </div>
+          </div>
+
+          <!-- Education Section -->
+          <section class="profile-block" aria-labelledby="heading-education">
+            <div class="block-header">
+              <h2 class="block-title" id="heading-education">Education</h2>
+            </div>
+
+            <div class="education-card">
+              <!-- EDIT HERE: Replace with your degree, university, and graduation year -->
+              <div class="education-item">
+                <div class="education-main">
+                  <h3 class="education-degree">Your Degree / Field of Study</h3>
+                  <p class="education-school">University or Institution Name</p>
+                </div>
+                <span class="education-year">20XX – 20XX</span>
+              </div>
+
+              <!-- EDIT HERE: Optional second degree (uncomment to add another entry)
+              <div class="education-item">
+                <div class="education-main">
+                  <h3 class="education-degree">Another Degree or Program</h3>
+                  <p class="education-school">Institution Name</p>
+                </div>
+                <span class="education-year">20XX – 20XX</span>
+              </div>
+              -->
+            </div>
+          </section>
+
+          <!-- Personal Info & Links Section -->
+          <section class="profile-block" aria-labelledby="heading-info">
+            <div class="block-header">
+              <h2 class="block-title" id="heading-info">Elsewhere &amp; Details</h2>
+            </div>
+
+            <div class="info-card">
+              <dl class="info-list">
+                <!-- EDIT HERE: Your Location -->
+                <div class="info-row">
+                  <dt class="info-label">Location</dt>
+                  <dd class="info-value">City, Country</dd>
+                </div>
+
+                <!-- EDIT HERE: Your Interests -->
+                <div class="info-row">
+                  <dt class="info-label">Interests</dt>
+                  <dd class="info-value">Literary fiction, long walks, tea, quiet notebooks</dd>
+                </div>
+
+                <!-- EDIT HERE: Your Links (update href URLs and labels, or remove any you don't use) -->
+                <div class="info-row">
+                  <dt class="info-label">Links</dt>
+                  <dd class="info-value">
+                    <ul class="link-list">
+                      <li>
+                        <!-- EDIT HERE: Replace # with your Goodreads profile URL -->
+                        <a href="https://www.goodreads.com" target="_blank" rel="noopener noreferrer" class="profile-link">
+                          <span>Goodreads</span>
+                          <svg class="link-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </a>
+                      </li>
+                      <li>
+                        <!-- EDIT HERE: Replace # with your Substack URL -->
+                        <a href="https://substack.com" target="_blank" rel="noopener noreferrer" class="profile-link">
+                          <span>Substack</span>
+                          <svg class="link-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </a>
+                      </li>
+                      <li>
+                        <!-- EDIT HERE: Replace with your email address -->
+                        <a href="mailto:hello@example.com" class="profile-link">
+                          <span>Email</span>
+                          <svg class="link-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </a>
+                      </li>
+                    </ul>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==========================================================
+           TAB 2: WHAT I READ (Visual Bookshelf & Tracker)
+      ========================================================== -->
+      <section
+        class="tab-panel"
+        id="panel-reading"
+        role="tabpanel"
+        aria-labelledby="tab-btn-reading"
+        hidden
+      >
+        <div class="section-container">
+          <div class="section-top">
+            <div class="section-heading-group">
+              <h2 class="section-title">What I Read</h2>
+              <p class="section-subtitle" id="bookshelf-summary">
+                A personal shelf of books currently open and recently finished.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" id="open-add-book-btn">
+              <span class="btn-plus" aria-hidden="true">+</span>
+              <span>Add Book</span>
+            </button>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="filter-bar" role="tablist" aria-label="Filter books by reading status">
+            <button
+              type="button"
+              class="filter-pill is-active"
+              id="filter-books-all"
+              data-filter="all"
+              role="tab"
+              aria-selected="true"
+            >
+              All <span class="filter-count" id="count-all">0</span>
+            </button>
+            <button
+              type="button"
+              class="filter-pill"
+              id="filter-books-reading"
+              data-filter="Currently Reading"
+              role="tab"
+              aria-selected="false"
+            >
+              Currently Reading <span class="filter-count" id="count-reading">0</span>
+            </button>
+            <button
+              type="button"
+              class="filter-pill"
+              id="filter-books-read"
+              data-filter="Read"
+              role="tab"
+              aria-selected="false"
+            >
+              Read <span class="filter-count" id="count-read">0</span>
+            </button>
+          </div>
+
+          <!-- Visual Bookshelf Grid (populated by script.js) -->
+          <div class="bookshelf-grid" id="bookshelf-grid" aria-live="polite"></div>
+
+          <!-- Empty State for Bookshelf -->
+          <div class="empty-state" id="bookshelf-empty" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M11 11.5C11 10.12 12.12 9 13.5 9h8.2c2.1 0 3.8 1.56 3.8 3.5V37c0-1.38-1.25-2.5-2.8-2.5H13.5C12.12 34.5 11 33.38 11 32V11.5zm26 0C37 10.12 35.88 9 34.5 9h-5.2c-2.1 0-3.8 1.56-3.8 3.5V37c0-1.38 1.25-2.5 2.8-2.5h6.2c1.38 0 2.5-1.12 2.5-2.5V11.5z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <p class="empty-message" id="bookshelf-empty-text">
+              Your bookshelf is waiting for its first volume.
+            </p>
+            <button type="button" class="btn btn-secondary" id="empty-add-book-btn">
+              + Add a Book
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================
+           TAB 3: WHAT'S ON MY MIND (Casual Thoughts & Notes)
+      ========================================================== -->
+      <section
+        class="tab-panel"
+        id="panel-thoughts"
+        role="tabpanel"
+        aria-labelledby="tab-btn-thoughts"
+        hidden
+      >
+        <div class="thoughts-container">
+          <div class="section-top">
+            <div class="section-heading-group">
+              <h2 class="section-title">What's on My Mind</h2>
+              <p class="section-subtitle">
+                Quiet notes, passing observations, and unpolished reflections.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" id="open-add-thought-btn">
+              <span class="btn-plus" aria-hidden="true">+</span>
+              <span>Write a Thought</span>
+            </button>
+          </div>
+
+          <!-- Single-column Editorial Feed (populated by script.js) -->
+          <div class="thoughts-feed" id="thoughts-feed" aria-live="polite"></div>
+
+          <!-- Clean Empty State (starts empty by default) -->
+          <div class="empty-state empty-state-thoughts" id="thoughts-empty">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M15 35.5l1.8-6.4L31.4 14.5a2.5 2.5 0 013.54 0l.56.56a2.5 2.5 0 010 3.54L20.9 33.2 15 35.5z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M28.5 17.4l4.1 4.1M12 39h24"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <p class="empty-message">No thoughts published yet. Write your first note.</p>
+            <button type="button" class="btn btn-secondary" id="empty-add-thought-btn">
+              + Write a Thought
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============================================================
+         MINIMAL FOOTER WITH JSON BACKUP & SYNC
+    ============================================================ -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-meta">
+          <!-- EDIT HERE: Update your name in the footer -->
+          <p class="footer-credit">
+            &copy; <span id="footer-year">2026</span> Your Name
+          </p>
+          <p class="footer-note">Saved privately in this browser</p>
+        </div>
+
+        <div class="footer-actions" aria-label="Backup and sync controls">
+          <button type="button" class="btn-ghost" id="export-json-btn">
+            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path
+                d="M9 3v8.5m0 0L5.75 8.25M9 11.5l3.25-3.25M3.5 13.25v1c0 .69.56 1.25 1.25 1.25h8.5c.69 0 1.25-.56 1.25-1.25v-1"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>Export JSON</span>
+          </button>
+
+          <button type="button" class="btn-ghost" id="import-json-btn">
+            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path
+                d="M9 11.5V3m0 0L5.75 6.25M9 3l3.25 3.25M3.5 13.25v1c0 .69.56 1.25 1.25 1.25h8.5c.69 0 1.25-.56 1.25-1.25v-1"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>Import JSON</span>
+          </button>
+
+          <input
+            type="file"
+            id="import-file-input"
+            accept="application/json,.json"
+            hidden
+          />
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============================================================
+       MODAL 1: ADD / EDIT BOOK
+  ============================================================ -->
+  <div class="modal-backdrop" id="book-form-modal" role="dialog" aria-modal="true" aria-labelledby="book-form-title" hidden>
+    <div class="modal-card modal-card-form">
+      <div class="modal-header">
+        <h3 class="modal-title" id="book-form-title">Add a Book</h3>
+        <button type="button" class="modal-close" data-close-modal="book-form-modal" aria-label="Close modal">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="book-form" class="modal-form" novalidate>
+        <input type="hidden" id="book-id-input" />
+
+        <div class="form-group">
+          <label class="form-label" for="book-title-input">Book Title <span class="required-mark">*</span></label>
+          <input
+            type="text"
+            id="book-title-input"
+            class="form-input"
+            placeholder="e.g., The Remains of the Day"
+            required
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="book-author-input">Author <span class="required-mark">*</span></label>
+          <input
+            type="text"
+            id="book-author-input"
+            class="form-input"
+            placeholder="e.g., Kazuo Ishiguro"
+            required
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="book-cover-input">Cover Image URL <span class="optional-mark">(optional)</span></label>
+          <input
+            type="url"
+            id="book-cover-input"
+            class="form-input"
+            placeholder="https://... (leave blank for a cloth-bound cover)"
+            autocomplete="off"
+          />
+          <p class="form-hint">
+            Leave blank to automatically generate a pastel sage or sky-blue book cover.
+          </p>
+        </div>
+
+        <div class="form-row-two">
+          <div class="form-group">
+            <span class="form-label" id="book-status-label">Status</span>
+            <div class="status-selector" role="radiogroup" aria-labelledby="book-status-label">
+              <label class="status-option">
+                <input type="radio" name="bookStatus" value="Currently Reading" id="status-currently-reading" checked />
+                <span>Currently Reading</span>
+              </label>
+              <label class="status-option">
+                <input type="radio" name="bookStatus" value="Read" id="status-read" />
+                <span>Read</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label" id="book-rating-label">Rating</span>
+            <div class="star-picker" id="star-picker" role="radiogroup" aria-labelledby="book-rating-label">
+              <button type="button" class="star-btn" data-star="1" aria-label="1 star">★</button>
+              <button type="button" class="star-btn" data-star="2" aria-label="2 stars">★</button>
+              <button type="button" class="star-btn" data-star="3" aria-label="3 stars">★</button>
+              <button type="button" class="star-btn" data-star="4" aria-label="4 stars">★</button>
+              <button type="button" class="star-btn" data-star="5" aria-label="5 stars">★</button>
+              <button type="button" class="star-clear" id="star-clear-btn" title="Clear rating">Clear</button>
+            </div>
+            <input type="hidden" id="book-rating-input" value="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="book-note-input">Personal Note or Review <span class="optional-mark">(optional)</span></label>
+          <textarea
+            id="book-note-input"
+            class="form-textarea"
+            rows="4"
+            placeholder="A favorite passage, how it made you feel, or a few quiet impressions..."
+          ></textarea>
+        </div>
+
+        <p class="form-error" id="book-form-error" role="alert" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="book-form-modal">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary" id="book-submit-btn">
+            Save to Shelf
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: BOOK DETAIL VIEW
+  ============================================================ -->
+  <div class="modal-backdrop" id="book-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-book-title" hidden>
+    <div class="modal-card modal-card-detail">
+      <button type="button" class="modal-close modal-close-floating" data-close-modal="book-detail-modal" aria-label="Close modal">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <div class="detail-layout">
+        <div class="detail-cover-col" id="detail-cover-slot"></div>
+
+        <div class="detail-info-col">
+          <div class="detail-badges" id="detail-badges"></div>
+          <h3 class="detail-title" id="detail-book-title"></h3>
+          <p class="detail-author" id="detail-book-author"></p>
+          <div class="detail-rating" id="detail-book-rating"></div>
+
+          <div class="detail-note-section">
+            <h4 class="detail-note-heading">Personal Note</h4>
+            <div class="detail-note-body" id="detail-book-note"></div>
+          </div>
+
+          <div class="detail-actions" id="detail-actions-default">
+            <button type="button" class="btn btn-secondary" id="detail-edit-btn">
+              Edit Book
+            </button>
+            <button type="button" class="btn btn-danger-subtle" id="detail-delete-trigger">
+              Delete
+            </button>
+          </div>
+
+          <div class="inline-confirm" id="detail-delete-confirm" hidden>
+            <p class="inline-confirm-text">Remove this book from your shelf?</p>
+            <div class="inline-confirm-btns">
+              <button type="button" class="btn btn-secondary btn-sm" id="detail-delete-cancel">Keep</button>
+              <button type="button" class="btn btn-danger btn-sm" id="detail-delete-confirm-btn">Yes, Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: WRITE / EDIT THOUGHT
+  ============================================================ -->
+  <div class="modal-backdrop" id="thought-form-modal" role="dialog" aria-modal="true" aria-labelledby="thought-form-title" hidden>
+    <div class="modal-card modal-card-writer">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="thought-form-title">Write a Thought</h3>
+          <p class="writer-date-stamp" id="thought-date-preview"></p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="thought-form-modal" aria-label="Close modal">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="thought-form" class="modal-form" novalidate>
+        <input type="hidden" id="thought-id-input" />
+
+        <div class="form-group">
+          <label class="sr-only" for="thought-title-input">Title (optional)</label>
+          <input
+            type="text"
+            id="thought-title-input"
+            class="writer-title-input"
+            placeholder="Title (optional)"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="sr-only" for="thought-body-input">Your note</label>
+          <textarea
+            id="thought-body-input"
+            class="writer-body-input"
+            rows="9"
+            placeholder="Start writing whatever is on your mind..."
+            required
+          ></textarea>
+        </div>
+
+        <p class="form-error" id="thought-form-error" role="alert" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="thought-form-modal">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary" id="thought-submit-btn">
+            Publish Note
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 4: IMPORT JSON CONFIRMATION
+  ============================================================ -->
+  <div class="modal-backdrop" id="import-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" hidden>
+    <div class="modal-card modal-card-compact">
+      <div class="modal-header">
+        <h3 class="modal-title" id="import-modal-title">Import Backup</h3>
+        <button type="button" class="modal-close" data-close-modal="import-confirm-modal" aria-label="Close modal">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body-copy">
+        <p id="import-summary-text"></p>
+        <p class="modal-helper-note">
+          Choose <strong>Merge</strong> to add new entries without erasing what you already have, or <strong>Replace</strong> to match this backup file exactly.
+        </p>
+      </div>
+      <div class="modal-footer modal-footer-wrap">
+        <button type="button" class="btn btn-secondary" data-close-modal="import-confirm-modal">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-secondary" id="import-merge-btn">
+          Merge
+        </button>
+        <button type="button" class="btn btn-primary" id="import-replace-btn">
+          Replace All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gentle Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Relative path for seamless GitHub Pages hosting -->
+  <script src="script.js"></script>
+</body>
+</html>

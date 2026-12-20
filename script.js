@@ -1,0 +1,1139 @@
+/* ==========================================================================
+   Personal Archive & Reading Blog — Application Script
+   Pure vanilla JavaScript with localStorage persistence & JSON backup/sync.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------------
+     Constants & Storage Keys
+  ------------------------------------------------------------------------ */
+  const STORAGE_KEYS = {
+    BOOKS: 'personalArchive.books.v1',
+    THOUGHTS: 'personalArchive.thoughts.v1',
+  };
+
+  const COVER_TONES = ['sage', 'sky', 'eucalyptus', 'slate', 'linen', 'clay'];
+
+  // Two clearly marked starter examples shown only on first visit.
+  // Once edited or deleted, your own localStorage data takes over completely.
+  const STARTER_BOOKS = [
+    {
+      id: 'example-book-1',
+      title: 'The Remains of the Day',
+      author: 'Kazuo Ishiguro',
+      coverUrl: '',
+      status: 'Read',
+      rating: 5,
+      note: 'Example entry — click Edit or Delete anytime to replace this with a book from your own shelf.\n\nA quiet, restrained novel about memory, dignity, and the small moments we look back on.',
+      tone: 'sage',
+      isExample: true,
+      createdAt: '2026-01-10T10:00:00.000Z',
+    },
+    {
+      id: 'example-book-2',
+      title: 'Braiding Sweetgrass',
+      author: 'Robin Wall Kimmerer',
+      coverUrl: '',
+      status: 'Currently Reading',
+      rating: 4,
+      note: 'Example entry — feel free to edit or remove this placeholder book whenever you start adding your own.',
+      tone: 'sky',
+      isExample: true,
+      createdAt: '2026-01-12T10:00:00.000Z',
+    },
+  ];
+
+  /* ------------------------------------------------------------------------
+     Application State
+  ------------------------------------------------------------------------ */
+  const state = {
+    activeTab: 'about',
+    bookFilter: 'all',
+    books: [],
+    thoughts: [],
+    selectedBookId: null,
+    pendingImport: null,
+    toastTimer: null,
+  };
+
+  /* ------------------------------------------------------------------------
+     DOM References
+  ------------------------------------------------------------------------ */
+  const dom = {
+    // Navigation
+    brandHomeLink: document.getElementById('brand-home-link'),
+    navTabs: Array.from(document.querySelectorAll('.nav-tab')),
+    tabPanels: {
+      about: document.getElementById('panel-about'),
+      reading: document.getElementById('panel-reading'),
+      thoughts: document.getElementById('panel-thoughts'),
+    },
+
+    // Bookshelf
+    bookshelfSummary: document.getElementById('bookshelf-summary'),
+    bookshelfGrid: document.getElementById('bookshelf-grid'),
+    bookshelfEmpty: document.getElementById('bookshelf-empty'),
+    bookshelfEmptyText: document.getElementById('bookshelf-empty-text'),
+    filterButtons: Array.from(document.querySelectorAll('.filter-pill')),
+    countAll: document.getElementById('count-all'),
+    countReading: document.getElementById('count-reading'),
+    countRead: document.getElementById('count-read'),
+    openAddBookBtn: document.getElementById('open-add-book-btn'),
+    emptyAddBookBtn: document.getElementById('empty-add-book-btn'),
+
+    // Book Form Modal
+    bookFormModal: document.getElementById('book-form-modal'),
+    bookFormTitle: document.getElementById('book-form-title'),
+    bookForm: document.getElementById('book-form'),
+    bookIdInput: document.getElementById('book-id-input'),
+    bookTitleInput: document.getElementById('book-title-input'),
+    bookAuthorInput: document.getElementById('book-author-input'),
+    bookCoverInput: document.getElementById('book-cover-input'),
+    bookRatingInput: document.getElementById('book-rating-input'),
+    bookNoteInput: document.getElementById('book-note-input'),
+    bookFormError: document.getElementById('book-form-error'),
+    bookSubmitBtn: document.getElementById('book-submit-btn'),
+    starPicker: document.getElementById('star-picker'),
+    starButtons: Array.from(document.querySelectorAll('.star-btn')),
+    starClearBtn: document.getElementById('star-clear-btn'),
+
+    // Book Detail Modal
+    bookDetailModal: document.getElementById('book-detail-modal'),
+    detailCoverSlot: document.getElementById('detail-cover-slot'),
+    detailBadges: document.getElementById('detail-badges'),
+    detailBookTitle: document.getElementById('detail-book-title'),
+    detailBookAuthor: document.getElementById('detail-book-author'),
+    detailBookRating: document.getElementById('detail-book-rating'),
+    detailBookNote: document.getElementById('detail-book-note'),
+    detailActionsDefault: document.getElementById('detail-actions-default'),
+    detailEditBtn: document.getElementById('detail-edit-btn'),
+    detailDeleteTrigger: document.getElementById('detail-delete-trigger'),
+    detailDeleteConfirm: document.getElementById('detail-delete-confirm'),
+    detailDeleteCancel: document.getElementById('detail-delete-cancel'),
+    detailDeleteConfirmBtn: document.getElementById('detail-delete-confirm-btn'),
+
+    // Thoughts
+    thoughtsFeed: document.getElementById('thoughts-feed'),
+    thoughtsEmpty: document.getElementById('thoughts-empty'),
+    openAddThoughtBtn: document.getElementById('open-add-thought-btn'),
+    emptyAddThoughtBtn: document.getElementById('empty-add-thought-btn'),
+
+    // Thought Form Modal
+    thoughtFormModal: document.getElementById('thought-form-modal'),
+    thoughtFormTitle: document.getElementById('thought-form-title'),
+    thoughtDatePreview: document.getElementById('thought-date-preview'),
+    thoughtForm: document.getElementById('thought-form'),
+    thoughtIdInput: document.getElementById('thought-id-input'),
+    thoughtTitleInput: document.getElementById('thought-title-input'),
+    thoughtBodyInput: document.getElementById('thought-body-input'),
+    thoughtFormError: document.getElementById('thought-form-error'),
+    thoughtSubmitBtn: document.getElementById('thought-submit-btn'),
+
+    // Footer & Backup / Sync
+    footerYear: document.getElementById('footer-year'),
+    exportJsonBtn: document.getElementById('export-json-btn'),
+    importJsonBtn: document.getElementById('import-json-btn'),
+    importFileInput: document.getElementById('import-file-input'),
+    importConfirmModal: document.getElementById('import-confirm-modal'),
+    importSummaryText: document.getElementById('import-summary-text'),
+    importMergeBtn: document.getElementById('import-merge-btn'),
+    importReplaceBtn: document.getElementById('import-replace-btn'),
+
+    // Toast
+    toast: document.getElementById('toast'),
+  };
+
+  /* ------------------------------------------------------------------------
+     Utility Helpers
+  ------------------------------------------------------------------------ */
+  function createId(prefix) {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return `${prefix}-${window.crypto.randomUUID()}`;
+    }
+    return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function formatDate(isoString) {
+    const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) {
+      return '';
+    }
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  }
+
+  function pickCoverTone(seedText, explicitTone) {
+    if (explicitTone && COVER_TONES.includes(explicitTone)) {
+      return explicitTone;
+    }
+    let hash = 0;
+    const str = String(seedText || 'book');
+    for (let i = 0; i < str.length; i += 1) {
+      hash = (hash * 31 + str.charCodeAt(i)) % 997;
+    }
+    return COVER_TONES[Math.abs(hash) % COVER_TONES.length];
+  }
+
+  function sanitizeImageUrl(url) {
+    const trimmed = String(url || '').trim();
+    if (!trimmed) return '';
+    // Allow http(s) URLs or clean relative image paths; block javascript: or data: scripts
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (/^(\.\/|images\/|assets\/|[a-zA-Z0-9_-]+\/)?[a-zA-Z0-9._/-]+\.(png|jpe?g|webp|gif|avif|svg)$/i.test(trimmed)) {
+      return trimmed;
+    }
+    return '';
+  }
+
+  function showToast(message) {
+    if (state.toastTimer) {
+      window.clearTimeout(state.toastTimer);
+    }
+    dom.toast.textContent = message;
+    dom.toast.hidden = false;
+    state.toastTimer = window.setTimeout(() => {
+      dom.toast.hidden = true;
+    }, 3000);
+  }
+
+  function renderParagraphs(container, text, emptyFallbackText) {
+    container.innerHTML = '';
+    const cleaned = String(text || '').trim();
+    if (!cleaned) {
+      if (emptyFallbackText) {
+        const p = document.createElement('p');
+        p.className = 'detail-note-empty';
+        p.textContent = emptyFallbackText;
+        container.appendChild(p);
+      }
+      return;
+    }
+
+    const paragraphs = cleaned.split(/\n\s*\n/);
+    paragraphs.forEach((chunk) => {
+      const trimmedChunk = chunk.trim();
+      if (!trimmedChunk) return;
+      const p = document.createElement('p');
+      p.textContent = trimmedChunk;
+      container.appendChild(p);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Storage Layer
+  ------------------------------------------------------------------------ */
+  function loadStateFromStorage() {
+    try {
+      const savedBooks = window.localStorage.getItem(STORAGE_KEYS.BOOKS);
+      if (savedBooks === null) {
+        state.books = STARTER_BOOKS.map((book) => ({ ...book }));
+        saveBooks();
+      } else {
+        const parsedBooks = JSON.parse(savedBooks);
+        state.books = Array.isArray(parsedBooks) ? parsedBooks.map(normalizeBook) : [];
+      }
+    } catch (_err) {
+      state.books = STARTER_BOOKS.map((book) => ({ ...book }));
+    }
+
+    try {
+      const savedThoughts = window.localStorage.getItem(STORAGE_KEYS.THOUGHTS);
+      if (savedThoughts === null) {
+        state.thoughts = [];
+      } else {
+        const parsedThoughts = JSON.parse(savedThoughts);
+        state.thoughts = Array.isArray(parsedThoughts)
+          ? parsedThoughts.map(normalizeThought)
+          : [];
+      }
+    } catch (_err) {
+      state.thoughts = [];
+    }
+  }
+
+  function saveBooks() {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.BOOKS, JSON.stringify(state.books));
+    } catch (_err) {
+      showToast('Could not save to browser storage. Try exporting a JSON backup.');
+    }
+  }
+
+  function saveThoughts() {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.THOUGHTS, JSON.stringify(state.thoughts));
+    } catch (_err) {
+      showToast('Could not save to browser storage. Try exporting a JSON backup.');
+    }
+  }
+
+  function normalizeBook(raw) {
+    const title = String(raw && raw.title ? raw.title : 'Untitled Book').trim();
+    const author = String(raw && raw.author ? raw.author : 'Unknown Author').trim();
+    const status = raw && raw.status === 'Read' ? 'Read' : 'Currently Reading';
+    const parsedRating = Number(raw && raw.rating);
+    const rating =
+      Number.isFinite(parsedRating) && parsedRating >= 1 && parsedRating <= 5
+        ? Math.round(parsedRating)
+        : 0;
+
+    return {
+      id: raw && raw.id ? String(raw.id) : createId('book'),
+      title,
+      author,
+      coverUrl: sanitizeImageUrl(raw && raw.coverUrl),
+      status,
+      rating,
+      note: String(raw && raw.note ? raw.note : '').trim(),
+      tone: pickCoverTone(title, raw && raw.tone),
+      isExample: Boolean(raw && raw.isExample),
+      createdAt:
+        raw && raw.createdAt && !Number.isNaN(new Date(raw.createdAt).getTime())
+          ? raw.createdAt
+          : new Date().toISOString(),
+    };
+  }
+
+  function normalizeThought(raw) {
+    return {
+      id: raw && raw.id ? String(raw.id) : createId('thought'),
+      title: String(raw && raw.title ? raw.title : '').trim(),
+      body: String(raw && raw.body ? raw.body : '').trim(),
+      createdAt:
+        raw && raw.createdAt && !Number.isNaN(new Date(raw.createdAt).getTime())
+          ? raw.createdAt
+          : new Date().toISOString(),
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     Tab Navigation
+  ------------------------------------------------------------------------ */
+  function switchTab(tabName, updateHash = true) {
+    const validTabs = ['about', 'reading', 'thoughts'];
+    const nextTab = validTabs.includes(tabName) ? tabName : 'about';
+    state.activeTab = nextTab;
+
+    dom.navTabs.forEach((btn) => {
+      const isSelected = btn.dataset.tab === nextTab;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-selected', String(isSelected));
+    });
+
+    Object.entries(dom.tabPanels).forEach(([key, panel]) => {
+      const isActive = key === nextTab;
+      panel.hidden = !isActive;
+      panel.classList.toggle('is-active', isActive);
+    });
+
+    if (updateHash && window.location.hash !== `#${nextTab}`) {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', `#${nextTab}`);
+      } else {
+        window.location.hash = nextTab;
+      }
+    }
+  }
+
+  function readTabFromHash() {
+    const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+    if (['about', 'reading', 'thoughts'].includes(hash)) {
+      return hash;
+    }
+    return 'about';
+  }
+
+  /* ------------------------------------------------------------------------
+     Modal Management
+  ------------------------------------------------------------------------ */
+  function openModal(modalEl, focusEl) {
+    modalEl.hidden = false;
+    document.body.classList.add('modal-open');
+    if (focusEl) {
+      window.requestAnimationFrame(() => focusEl.focus());
+    }
+  }
+
+  function closeModal(modalEl) {
+    modalEl.hidden = true;
+    const anyStillOpen = Array.from(document.querySelectorAll('.modal-backdrop')).some(
+      (backdrop) => !backdrop.hidden
+    );
+    if (!anyStillOpen) {
+      document.body.classList.remove('modal-open');
+    }
+  }
+
+  function closeTopmostModal() {
+    const openModals = Array.from(document.querySelectorAll('.modal-backdrop')).filter(
+      (backdrop) => !backdrop.hidden
+    );
+    if (openModals.length > 0) {
+      closeModal(openModals[openModals.length - 1]);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Bookshelf Rendering
+  ------------------------------------------------------------------------ */
+  function buildGeneratedCover(book) {
+    const tone = pickCoverTone(book.title, book.tone);
+    const cover = document.createElement('div');
+    cover.className = `generated-cover cover-tone-${tone}`;
+
+    const inner = document.createElement('div');
+    inner.className = 'generated-cover-inner';
+
+    const ornament = document.createElement('span');
+    ornament.className = 'generated-cover-ornament';
+    ornament.setAttribute('aria-hidden', 'true');
+    ornament.textContent = '✦';
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'generated-cover-title';
+    titleEl.textContent = book.title;
+
+    const authorEl = document.createElement('span');
+    authorEl.className = 'generated-cover-author';
+    authorEl.textContent = book.author;
+
+    inner.appendChild(ornament);
+    inner.appendChild(titleEl);
+    inner.appendChild(authorEl);
+    cover.appendChild(inner);
+    return cover;
+  }
+
+  function buildCoverElement(book) {
+    const wrap = document.createElement('div');
+    wrap.className = 'book-cover-wrap';
+
+    if (book.coverUrl) {
+      const img = document.createElement('img');
+      img.className = 'book-cover-img';
+      img.src = book.coverUrl;
+      img.alt = `Cover of ${book.title} by ${book.author}`;
+      img.loading = 'lazy';
+      img.addEventListener('error', () => {
+        wrap.innerHTML = '';
+        wrap.appendChild(buildGeneratedCover(book));
+      });
+      wrap.appendChild(img);
+    } else {
+      wrap.appendChild(buildGeneratedCover(book));
+    }
+
+    return wrap;
+  }
+
+  function buildRatingElement(rating, showNumericText = false) {
+    const row = document.createElement('div');
+    row.className = showNumericText ? 'detail-rating' : 'book-rating-row';
+
+    if (!rating || rating < 1) {
+      const unrated = document.createElement('span');
+      unrated.className = 'unrated-label';
+      unrated.textContent = 'Not yet rated';
+      row.appendChild(unrated);
+      return row;
+    }
+
+    row.setAttribute('aria-label', `Rated ${rating} out of 5 stars`);
+    for (let i = 1; i <= 5; i += 1) {
+      const star = document.createElement('span');
+      star.className = `star-char${i <= rating ? ' is-filled' : ''}`;
+      star.setAttribute('aria-hidden', 'true');
+      star.textContent = '★';
+      row.appendChild(star);
+    }
+
+    if (showNumericText) {
+      const label = document.createElement('span');
+      label.className = 'detail-rating-text';
+      label.textContent = `${rating} / 5`;
+      row.appendChild(label);
+    }
+
+    return row;
+  }
+
+  function buildStatusBadge(status) {
+    const badge = document.createElement('span');
+    const isReading = status === 'Currently Reading';
+    badge.className = `status-badge ${isReading ? 'status-badge-reading' : 'status-badge-read'}`;
+    badge.textContent = isReading ? 'Currently Reading' : 'Read';
+    return badge;
+  }
+
+  function renderBookshelf() {
+    const totalCount = state.books.length;
+    const readingCount = state.books.filter((b) => b.status === 'Currently Reading').length;
+    const readCount = state.books.filter((b) => b.status === 'Read').length;
+
+    dom.countAll.textContent = String(totalCount);
+    dom.countReading.textContent = String(readingCount);
+    dom.countRead.textContent = String(readCount);
+
+    if (totalCount === 0) {
+      dom.bookshelfSummary.textContent =
+        'A personal shelf of books currently open and recently finished.';
+    } else {
+      const bookWord = totalCount === 1 ? 'book' : 'books';
+      dom.bookshelfSummary.textContent = `${totalCount} ${bookWord} on the shelf · ${readingCount} currently reading · ${readCount} read`;
+    }
+
+    // Update filter pills active state
+    dom.filterButtons.forEach((btn) => {
+      const isSelected = btn.dataset.filter === state.bookFilter;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-selected', String(isSelected));
+    });
+
+    // Sort: Currently Reading first when viewing All, then newest added first
+    const filtered = state.books
+      .filter((book) =>
+        state.bookFilter === 'all' ? true : book.status === state.bookFilter
+      )
+      .slice()
+      .sort((a, b) => {
+        if (state.bookFilter === 'all' && a.status !== b.status) {
+          return a.status === 'Currently Reading' ? -1 : 1;
+        }
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+
+    dom.bookshelfGrid.innerHTML = '';
+
+    if (filtered.length === 0) {
+      dom.bookshelfEmpty.hidden = false;
+      if (totalCount === 0) {
+        dom.bookshelfEmptyText.textContent =
+          'Your bookshelf is waiting for its first volume.';
+      } else if (state.bookFilter === 'Currently Reading') {
+        dom.bookshelfEmptyText.textContent =
+          'No books currently open. Add what you are reading next.';
+      } else {
+        dom.bookshelfEmptyText.textContent =
+          'No finished books in this section yet.';
+      }
+      return;
+    }
+
+    dom.bookshelfEmpty.hidden = true;
+
+    filtered.forEach((book) => {
+      const slot = document.createElement('article');
+      slot.className = 'book-slot';
+      slot.tabIndex = 0;
+      slot.setAttribute('role', 'button');
+      slot.setAttribute('aria-label', `View details for ${book.title} by ${book.author}`);
+
+      const stage = document.createElement('div');
+      stage.className = 'book-stage';
+      stage.appendChild(buildCoverElement(book));
+
+      const shelf = document.createElement('div');
+      shelf.className = 'shelf-ledge';
+      shelf.setAttribute('aria-hidden', 'true');
+
+      const meta = document.createElement('div');
+      meta.className = 'book-meta';
+
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'book-title';
+      titleEl.textContent = book.title;
+
+      const authorEl = document.createElement('p');
+      authorEl.className = 'book-author';
+      authorEl.textContent = book.author;
+
+      const badges = document.createElement('div');
+      badges.className = 'book-badges';
+      badges.appendChild(buildStatusBadge(book.status));
+
+      if (book.isExample) {
+        const exampleTag = document.createElement('span');
+        exampleTag.className = 'example-badge';
+        exampleTag.textContent = 'Example';
+        badges.appendChild(exampleTag);
+      }
+
+      meta.appendChild(titleEl);
+      meta.appendChild(authorEl);
+      meta.appendChild(buildRatingElement(book.rating, false));
+      meta.appendChild(badges);
+
+      slot.appendChild(stage);
+      slot.appendChild(shelf);
+      slot.appendChild(meta);
+
+      const handleOpen = () => openBookDetail(book.id);
+      slot.addEventListener('click', handleOpen);
+      slot.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleOpen();
+        }
+      });
+
+      dom.bookshelfGrid.appendChild(slot);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Book Add / Edit / Detail / Delete Flows
+  ------------------------------------------------------------------------ */
+  function setStarPickerValue(value) {
+    const rating = Math.max(0, Math.min(5, Number(value) || 0));
+    dom.bookRatingInput.value = String(rating);
+    dom.starButtons.forEach((btn) => {
+      const starVal = Number(btn.dataset.star);
+      const isActive = starVal <= rating;
+      btn.classList.toggle('is-active', isActive);
+      btn.classList.remove('is-hovered');
+      btn.setAttribute('aria-pressed', String(starVal === rating));
+    });
+  }
+
+  function openBookForm(bookToEdit = null) {
+    dom.bookFormError.hidden = true;
+    dom.bookFormError.textContent = '';
+
+    if (bookToEdit) {
+      dom.bookFormTitle.textContent = 'Edit Book';
+      dom.bookSubmitBtn.textContent = 'Save Changes';
+      dom.bookIdInput.value = bookToEdit.id;
+      dom.bookTitleInput.value = bookToEdit.title;
+      dom.bookAuthorInput.value = bookToEdit.author;
+      dom.bookCoverInput.value = bookToEdit.coverUrl || '';
+      dom.bookNoteInput.value = bookToEdit.note || '';
+
+      const statusRadio = dom.bookForm.querySelector(
+        `input[name="bookStatus"][value="${bookToEdit.status}"]`
+      );
+      if (statusRadio) statusRadio.checked = true;
+      setStarPickerValue(bookToEdit.rating || 0);
+    } else {
+      dom.bookFormTitle.textContent = 'Add a Book';
+      dom.bookSubmitBtn.textContent = 'Save to Shelf';
+      dom.bookForm.reset();
+      dom.bookIdInput.value = '';
+      setStarPickerValue(0);
+    }
+
+    openModal(dom.bookFormModal, dom.bookTitleInput);
+  }
+
+  function handleBookFormSubmit(event) {
+    event.preventDefault();
+    const title = dom.bookTitleInput.value.trim();
+    const author = dom.bookAuthorInput.value.trim();
+    const rawCover = dom.bookCoverInput.value.trim();
+    const coverUrl = sanitizeImageUrl(rawCover);
+    const statusInput = dom.bookForm.querySelector('input[name="bookStatus"]:checked');
+    const status = statusInput ? statusInput.value : 'Currently Reading';
+    const rating = Number(dom.bookRatingInput.value) || 0;
+    const note = dom.bookNoteInput.value.trim();
+    const existingId = dom.bookIdInput.value.trim();
+
+    if (!title || !author) {
+      dom.bookFormError.textContent = 'Please enter both a book title and an author.';
+      dom.bookFormError.hidden = false;
+      return;
+    }
+
+    if (rawCover && !coverUrl) {
+      dom.bookFormError.textContent =
+        'Please use a valid image link starting with https:// or leave the cover field blank.';
+      dom.bookFormError.hidden = false;
+      return;
+    }
+
+    if (existingId) {
+      const idx = state.books.findIndex((b) => b.id === existingId);
+      if (idx !== -1) {
+        state.books[idx] = {
+          ...state.books[idx],
+          title,
+          author,
+          coverUrl,
+          status,
+          rating,
+          note,
+          isExample: false,
+        };
+      }
+      saveBooks();
+      renderBookshelf();
+      closeModal(dom.bookFormModal);
+      showToast('Book updated.');
+    } else {
+      const newBook = {
+        id: createId('book'),
+        title,
+        author,
+        coverUrl,
+        status,
+        rating,
+        note,
+        tone: pickCoverTone(title),
+        isExample: false,
+        createdAt: new Date().toISOString(),
+      };
+      state.books.unshift(newBook);
+      saveBooks();
+      renderBookshelf();
+      closeModal(dom.bookFormModal);
+      showToast('Added to your bookshelf.');
+    }
+  }
+
+  function openBookDetail(bookId) {
+    const book = state.books.find((b) => b.id === bookId);
+    if (!book) return;
+
+    state.selectedBookId = book.id;
+    dom.detailCoverSlot.innerHTML = '';
+    dom.detailCoverSlot.appendChild(buildCoverElement(book));
+
+    dom.detailBadges.innerHTML = '';
+    dom.detailBadges.appendChild(buildStatusBadge(book.status));
+    if (book.isExample) {
+      const ex = document.createElement('span');
+      ex.className = 'example-badge';
+      ex.textContent = 'Example Entry';
+      dom.detailBadges.appendChild(ex);
+    }
+
+    dom.detailBookTitle.textContent = book.title;
+    dom.detailBookAuthor.textContent = `by ${book.author}`;
+
+    dom.detailBookRating.innerHTML = '';
+    const ratingBlock = buildRatingElement(book.rating, true);
+    dom.detailBookRating.replaceWith(ratingBlock);
+    ratingBlock.id = 'detail-book-rating';
+    dom.detailBookRating = ratingBlock;
+
+    renderParagraphs(
+      dom.detailBookNote,
+      book.note,
+      'No personal notes added yet.'
+    );
+
+    // Reset inline delete confirmation
+    dom.detailActionsDefault.hidden = false;
+    dom.detailDeleteConfirm.hidden = true;
+
+    openModal(dom.bookDetailModal, dom.detailEditBtn);
+  }
+
+  function deleteBook(bookId) {
+    state.books = state.books.filter((b) => b.id !== bookId);
+    state.selectedBookId = null;
+    saveBooks();
+    renderBookshelf();
+    closeModal(dom.bookDetailModal);
+    showToast('Book removed from shelf.');
+  }
+
+  /* ------------------------------------------------------------------------
+     Thoughts Rendering & CRUD ("What's on My Mind")
+  ------------------------------------------------------------------------ */
+  function renderThoughts() {
+    dom.thoughtsFeed.innerHTML = '';
+
+    const sorted = state.thoughts
+      .slice()
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    if (sorted.length === 0) {
+      dom.thoughtsEmpty.hidden = false;
+      return;
+    }
+
+    dom.thoughtsEmpty.hidden = true;
+
+    sorted.forEach((thought) => {
+      const card = document.createElement('article');
+      card.className = 'thought-card';
+
+      const header = document.createElement('div');
+      header.className = 'thought-header';
+
+      const timeEl = document.createElement('time');
+      timeEl.className = 'thought-date';
+      timeEl.dateTime = thought.createdAt;
+      timeEl.textContent = formatDate(thought.createdAt);
+
+      const actions = document.createElement('div');
+      actions.className = 'thought-actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'thought-action-btn';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => openThoughtForm(thought));
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'thought-action-btn is-danger';
+      deleteBtn.textContent = 'Delete';
+
+      actions.appendChild(editBtn);
+      actions.appendChild(deleteBtn);
+      header.appendChild(timeEl);
+      header.appendChild(actions);
+      card.appendChild(header);
+
+      if (thought.title) {
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'thought-title';
+        titleEl.textContent = thought.title;
+        card.appendChild(titleEl);
+      }
+
+      const bodyEl = document.createElement('div');
+      bodyEl.className = 'thought-body';
+      renderParagraphs(bodyEl, thought.body, '');
+      card.appendChild(bodyEl);
+
+      // Gentle inline delete confirmation inside each thought card
+      const confirmBar = document.createElement('div');
+      confirmBar.className = 'thought-delete-bar';
+      confirmBar.hidden = true;
+
+      const confirmText = document.createElement('p');
+      confirmText.className = 'inline-confirm-text';
+      confirmText.textContent = 'Delete this thought permanently?';
+
+      const confirmBtns = document.createElement('div');
+      confirmBtns.className = 'inline-confirm-btns';
+
+      const cancelDeleteBtn = document.createElement('button');
+      cancelDeleteBtn.type = 'button';
+      cancelDeleteBtn.className = 'btn btn-secondary btn-sm';
+      cancelDeleteBtn.textContent = 'Keep';
+      cancelDeleteBtn.addEventListener('click', () => {
+        confirmBar.hidden = true;
+      });
+
+      const confirmDeleteBtn = document.createElement('button');
+      confirmDeleteBtn.type = 'button';
+      confirmDeleteBtn.className = 'btn btn-danger btn-sm';
+      confirmDeleteBtn.textContent = 'Yes, Delete';
+      confirmDeleteBtn.addEventListener('click', () => deleteThought(thought.id));
+
+      confirmBtns.appendChild(cancelDeleteBtn);
+      confirmBtns.appendChild(confirmDeleteBtn);
+      confirmBar.appendChild(confirmText);
+      confirmBar.appendChild(confirmBtns);
+      card.appendChild(confirmBar);
+
+      deleteBtn.addEventListener('click', () => {
+        confirmBar.hidden = !confirmBar.hidden;
+      });
+
+      dom.thoughtsFeed.appendChild(card);
+    });
+  }
+
+  function openThoughtForm(thoughtToEdit = null) {
+    dom.thoughtFormError.hidden = true;
+    dom.thoughtFormError.textContent = '';
+
+    if (thoughtToEdit) {
+      dom.thoughtFormTitle.textContent = 'Edit Thought';
+      dom.thoughtSubmitBtn.textContent = 'Save Changes';
+      dom.thoughtDatePreview.textContent = formatDate(thoughtToEdit.createdAt);
+      dom.thoughtIdInput.value = thoughtToEdit.id;
+      dom.thoughtTitleInput.value = thoughtToEdit.title || '';
+      dom.thoughtBodyInput.value = thoughtToEdit.body || '';
+    } else {
+      dom.thoughtFormTitle.textContent = 'Write a Thought';
+      dom.thoughtSubmitBtn.textContent = 'Publish Note';
+      dom.thoughtDatePreview.textContent = formatDate(new Date().toISOString());
+      dom.thoughtForm.reset();
+      dom.thoughtIdInput.value = '';
+    }
+
+    openModal(dom.thoughtFormModal, dom.thoughtBodyInput);
+  }
+
+  function handleThoughtFormSubmit(event) {
+    event.preventDefault();
+    const title = dom.thoughtTitleInput.value.trim();
+    const body = dom.thoughtBodyInput.value.trim();
+    const existingId = dom.thoughtIdInput.value.trim();
+
+    if (!body) {
+      dom.thoughtFormError.textContent = 'Please write a few words before publishing.';
+      dom.thoughtFormError.hidden = false;
+      dom.thoughtBodyInput.focus();
+      return;
+    }
+
+    if (existingId) {
+      const idx = state.thoughts.findIndex((t) => t.id === existingId);
+      if (idx !== -1) {
+        state.thoughts[idx] = {
+          ...state.thoughts[idx],
+          title,
+          body,
+        };
+      }
+      saveThoughts();
+      renderThoughts();
+      closeModal(dom.thoughtFormModal);
+      showToast('Note updated.');
+    } else {
+      const newThought = {
+        id: createId('thought'),
+        title,
+        body,
+        createdAt: new Date().toISOString(),
+      };
+      state.thoughts.unshift(newThought);
+      saveThoughts();
+      renderThoughts();
+      closeModal(dom.thoughtFormModal);
+      showToast('Note published.');
+    }
+  }
+
+  function deleteThought(thoughtId) {
+    state.thoughts = state.thoughts.filter((t) => t.id !== thoughtId);
+    saveThoughts();
+    renderThoughts();
+    showToast('Note deleted.');
+  }
+
+  /* ------------------------------------------------------------------------
+     Export & Import JSON (Backup & Cross-Device Sync)
+  ------------------------------------------------------------------------ */
+  function exportBackupJson() {
+    const payload = {
+      app: 'personal-archive',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      books: state.books,
+      thoughts: state.thoughts,
+    };
+
+    const jsonString = JSON.stringify(payload, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    const today = new Date().toISOString().slice(0, 10);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `personal-archive-backup-${today}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    showToast('Backup exported as JSON.');
+  }
+
+  function handleImportFileSelected(event) {
+    const file = event.target.files && event.target.files[0];
+    // Reset file input so selecting the same file again still triggers change
+    event.target.value = '';
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('Invalid structure');
+        }
+
+        const hasBooks = Array.isArray(parsed.books);
+        const hasThoughts = Array.isArray(parsed.thoughts);
+        if (!hasBooks && !hasThoughts) {
+          throw new Error('Missing books or thoughts arrays');
+        }
+
+        const importedBooks = hasBooks ? parsed.books.map(normalizeBook) : [];
+        const importedThoughts = hasThoughts ? parsed.thoughts.map(normalizeThought) : [];
+
+        state.pendingImport = {
+          books: importedBooks,
+          thoughts: importedThoughts,
+        };
+
+        const bookLabel = importedBooks.length === 1 ? 'book' : 'books';
+        const thoughtLabel = importedThoughts.length === 1 ? 'thought' : 'thoughts';
+        dom.importSummaryText.textContent = `Found ${importedBooks.length} ${bookLabel} and ${importedThoughts.length} ${thoughtLabel} in "${file.name}".`;
+
+        openModal(dom.importConfirmModal, dom.importMergeBtn);
+      } catch (_err) {
+        showToast('Could not read that file. Please choose a valid backup JSON.');
+      }
+    };
+    reader.onerror = () => {
+      showToast('Failed to read the selected file.');
+    };
+    reader.readAsText(file);
+  }
+
+  function applyPendingImport(mode) {
+    if (!state.pendingImport) return;
+    const { books: incomingBooks, thoughts: incomingThoughts } = state.pendingImport;
+
+    if (mode === 'replace') {
+      state.books = incomingBooks;
+      state.thoughts = incomingThoughts;
+    } else {
+      // Merge: preserve existing items and add or update by id
+      const bookMap = new Map(state.books.map((b) => [b.id, b]));
+      incomingBooks.forEach((book) => bookMap.set(book.id, book));
+      state.books = Array.from(bookMap.values());
+
+      const thoughtMap = new Map(state.thoughts.map((t) => [t.id, t]));
+      incomingThoughts.forEach((thought) => thoughtMap.set(thought.id, thought));
+      state.thoughts = Array.from(thoughtMap.values());
+    }
+
+    state.pendingImport = null;
+    saveBooks();
+    saveThoughts();
+    renderBookshelf();
+    renderThoughts();
+    closeModal(dom.importConfirmModal);
+    showToast(mode === 'replace' ? 'Backup restored.' : 'Backup merged with your archive.');
+  }
+
+  /* ------------------------------------------------------------------------
+     Event Listeners & Initialization
+  ------------------------------------------------------------------------ */
+  function bindEvents() {
+    // Tab switching
+    dom.navTabs.forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    if (dom.brandHomeLink) {
+      dom.brandHomeLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        switchTab('about');
+      });
+    }
+
+    window.addEventListener('hashchange', () => {
+      switchTab(readTabFromHash(), false);
+    });
+
+    // Bookshelf filters & add triggers
+    dom.filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.bookFilter = btn.dataset.filter;
+        renderBookshelf();
+      });
+    });
+
+    dom.openAddBookBtn.addEventListener('click', () => openBookForm(null));
+    dom.emptyAddBookBtn.addEventListener('click', () => openBookForm(null));
+    dom.bookForm.addEventListener('submit', handleBookFormSubmit);
+
+    // Interactive star picker
+    dom.starButtons.forEach((btn) => {
+      const starVal = Number(btn.dataset.star);
+
+      btn.addEventListener('click', () => {
+        const current = Number(dom.bookRatingInput.value) || 0;
+        setStarPickerValue(current === starVal ? 0 : starVal);
+      });
+
+      btn.addEventListener('mouseenter', () => {
+        dom.starButtons.forEach((s) => {
+          s.classList.toggle('is-hovered', Number(s.dataset.star) <= starVal);
+        });
+      });
+    });
+
+    dom.starPicker.addEventListener('mouseleave', () => {
+      dom.starButtons.forEach((s) => s.classList.remove('is-hovered'));
+    });
+
+    dom.starClearBtn.addEventListener('click', () => setStarPickerValue(0));
+
+    // Book detail modal actions
+    dom.detailEditBtn.addEventListener('click', () => {
+      const book = state.books.find((b) => b.id === state.selectedBookId);
+      if (!book) return;
+      closeModal(dom.bookDetailModal);
+      openBookForm(book);
+    });
+
+    dom.detailDeleteTrigger.addEventListener('click', () => {
+      dom.detailActionsDefault.hidden = true;
+      dom.detailDeleteConfirm.hidden = false;
+    });
+
+    dom.detailDeleteCancel.addEventListener('click', () => {
+      dom.detailDeleteConfirm.hidden = true;
+      dom.detailActionsDefault.hidden = false;
+    });
+
+    dom.detailDeleteConfirmBtn.addEventListener('click', () => {
+      if (state.selectedBookId) {
+        deleteBook(state.selectedBookId);
+      }
+    });
+
+    // Thoughts triggers
+    dom.openAddThoughtBtn.addEventListener('click', () => openThoughtForm(null));
+    dom.emptyAddThoughtBtn.addEventListener('click', () => openThoughtForm(null));
+    dom.thoughtForm.addEventListener('submit', handleThoughtFormSubmit);
+
+    // Export / Import JSON
+    dom.exportJsonBtn.addEventListener('click', exportBackupJson);
+    dom.importJsonBtn.addEventListener('click', () => dom.importFileInput.click());
+    dom.importFileInput.addEventListener('change', handleImportFileSelected);
+    dom.importMergeBtn.addEventListener('click', () => applyPendingImport('merge'));
+    dom.importReplaceBtn.addEventListener('click', () => applyPendingImport('replace'));
+
+    // Close modals via close button or backdrop click
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.closeModal);
+        if (target) closeModal(target);
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (event) => {
+        if (event.target === backdrop) {
+          closeModal(backdrop);
+        }
+      });
+    });
+
+    // Escape key closes open modal
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeTopmostModal();
+      }
+    });
+  }
+
+  function init() {
+    if (dom.footerYear) {
+      dom.footerYear.textContent = String(new Date().getFullYear());
+    }
+    loadStateFromStorage();
+    bindEvents();
+    renderBookshelf();
+    renderThoughts();
+    switchTab(readTabFromHash(), false);
+  }
+
+  init();
+})();
