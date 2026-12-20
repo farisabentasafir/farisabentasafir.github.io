@@ -1767,6 +1767,7 @@ a {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: linear-gradient(
     to right,
     rgba(255, 255, 255, 0.24) 0%,
@@ -1785,9 +1786,18 @@ a {
 }
 
 .book-cover-img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.book-cover-img.is-loaded {
+  opacity: 1;
 }
 
 /* Auto-Generated Cloth-Bound Book Covers */

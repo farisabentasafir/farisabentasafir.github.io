@@ -626,6 +626,10 @@
     const wrap = document.createElement('div');
     wrap.className = 'book-cover-wrap';
 
+    // Always render the titled cloth cover immediately underneath so covers
+    // never look blank while remote images load or if an edition has no cover.
+    wrap.appendChild(buildGeneratedCover(book));
+
     if (book.coverUrl) {
       const img = document.createElement('img');
       img.className = 'book-cover-img';
@@ -633,20 +637,19 @@
       img.alt = `Cover of ${book.title} by ${book.author}`;
       img.loading = 'lazy';
 
-      const fallbackToCloth = () => {
-        wrap.innerHTML = '';
-        wrap.appendChild(buildGeneratedCover(book));
-      };
-
-      img.addEventListener('error', fallbackToCloth);
       img.addEventListener('load', () => {
-        if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
-          fallbackToCloth();
+        if (img.naturalWidth > 1 && img.naturalHeight > 1) {
+          img.classList.add('is-loaded');
+        } else {
+          img.remove();
         }
       });
+
+      img.addEventListener('error', () => {
+        img.remove();
+      });
+
       wrap.appendChild(img);
-    } else {
-      wrap.appendChild(buildGeneratedCover(book));
     }
 
     return wrap;
