@@ -86,6 +86,7 @@
     books: [],
     thoughts: [],
     selectedBookId: null,
+    selectedThoughtId: null,
     pendingImport: null,
     toastTimer: null,
     resizeTimer: null,
@@ -190,6 +191,18 @@
     thoughtBodyInput: document.getElementById('thought-body-input'),
     thoughtFormError: document.getElementById('thought-form-error'),
     thoughtSubmitBtn: document.getElementById('thought-submit-btn'),
+
+    // Thought Reader Modal
+    thoughtDetailModal: document.getElementById('thought-detail-modal'),
+    thoughtDetailDate: document.getElementById('thought-detail-date'),
+    thoughtDetailTitle: document.getElementById('thought-detail-title'),
+    thoughtDetailBody: document.getElementById('thought-detail-body'),
+    thoughtDetailActionsDefault: document.getElementById('thought-detail-actions-default'),
+    thoughtDetailEditBtn: document.getElementById('thought-detail-edit-btn'),
+    thoughtDetailDeleteTrigger: document.getElementById('thought-detail-delete-trigger'),
+    thoughtDetailDeleteConfirm: document.getElementById('thought-detail-delete-confirm'),
+    thoughtDetailDeleteCancel: document.getElementById('thought-detail-delete-cancel'),
+    thoughtDetailDeleteConfirmBtn: document.getElementById('thought-detail-delete-confirm-btn'),
 
     // Footer & Backup / Sync
     footerYear: document.getElementById('footer-year'),
@@ -1292,8 +1305,8 @@
 
     dom.recapEmpty.hidden = true;
 
-    // 3 covers side-by-side per floating shelf across desktop, tablet, and mobile
-    const perRow = 3;
+    // 5 covers per floating shelf on desktop, 4 covers per row on tablet & mobile
+    const perRow = window.innerWidth >= 768 ? 5 : 4;
     const fragment = document.createDocumentFragment();
 
     for (let i = 0; i < matchingBooks.length; i += perRow) {
@@ -1743,6 +1756,14 @@
   /* ------------------------------------------------------------------------
      Thoughts Rendering & CRUD ("What's on My Mind")
   ------------------------------------------------------------------------ */
+  function buildThoughtExcerpt(bodyText) {
+    const normalized = String(bodyText || '')
+      .replace(/\s*\n+\s*/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return normalized;
+  }
+
   function renderThoughts() {
     dom.thoughtsFeed.innerHTML = '';
 
@@ -1760,6 +1781,12 @@
     sorted.forEach((thought) => {
       const card = document.createElement('article');
       card.className = 'thought-card';
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute(
+        'aria-label',
+        `Read full note${thought.title ? `: ${thought.title}` : ''}`
+      );
 
       const header = document.createElement('div');
       header.className = 'thought-header';
@@ -1776,7 +1803,10 @@
       editBtn.type = 'button';
       editBtn.className = 'thought-action-btn';
       editBtn.textContent = 'Edit';
-      editBtn.addEventListener('click', () => openThoughtForm(thought));
+      editBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        openThoughtForm(thought);
+      });
 
       const deleteBtn = document.createElement('button');
       deleteBtn.type = 'button';
@@ -1796,14 +1826,24 @@
         card.appendChild(titleEl);
       }
 
-      const bodyEl = document.createElement('div');
-      bodyEl.className = 'thought-body';
-      renderParagraphs(bodyEl, thought.body, '');
-      card.appendChild(bodyEl);
+      const excerptEl = document.createElement('p');
+      excerptEl.className = 'thought-excerpt';
+      excerptEl.textContent = buildThoughtExcerpt(thought.body);
+      card.appendChild(excerptEl);
+
+      const footer = document.createElement('div');
+      footer.className = 'thought-card-footer';
+
+      const readMore = document.createElement('span');
+      readMore.className = 'thought-read-more';
+      readMore.innerHTML = '<span>Read full note</span><span class="thought-read-arrow" aria-hidden="true">&rarr;</span>';
+      footer.appendChild(readMore);
+      card.appendChild(footer);
 
       const confirmBar = document.createElement('div');
       confirmBar.className = 'thought-delete-bar';
       confirmBar.hidden = true;
+      confirmBar.addEventListener('click', (event) => event.stopPropagation());
 
       const confirmText = document.createElement('p');
       confirmText.className = 'inline-confirm-text';
@@ -1816,7 +1856,8 @@
       cancelDeleteBtn.type = 'button';
       cancelDeleteBtn.className = 'btn btn-secondary btn-sm';
       cancelDeleteBtn.textContent = 'Keep';
-      cancelDeleteBtn.addEventListener('click', () => {
+      cancelDeleteBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
         confirmBar.hidden = true;
       });
 
@@ -1824,7 +1865,10 @@
       confirmDeleteBtn.type = 'button';
       confirmDeleteBtn.className = 'btn btn-danger btn-sm';
       confirmDeleteBtn.textContent = 'Yes, Delete';
-      confirmDeleteBtn.addEventListener('click', () => deleteThought(thought.id));
+      confirmDeleteBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        deleteThought(thought.id);
+      });
 
       confirmBtns.appendChild(cancelDeleteBtn);
       confirmBtns.appendChild(confirmDeleteBtn);
@@ -1832,12 +1876,48 @@
       confirmBar.appendChild(confirmBtns);
       card.appendChild(confirmBar);
 
-      deleteBtn.addEventListener('click', () => {
+      deleteBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
         confirmBar.hidden = !confirmBar.hidden;
+      });
+
+      const handleOpenReader = () => openThoughtDetail(thought.id);
+      card.addEventListener('click', handleOpenReader);
+      card.addEventListener('keydown', (event) => {
+        if (event.target !== card) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleOpenReader();
+        }
       });
 
       dom.thoughtsFeed.appendChild(card);
     });
+  }
+
+  function openThoughtDetail(thoughtId) {
+    const thought = state.thoughts.find((t) => t.id === thoughtId);
+    if (!thought || !dom.thoughtDetailModal) return;
+
+    state.selectedThoughtId = thought.id;
+    dom.thoughtDetailDate.dateTime = thought.createdAt;
+    dom.thoughtDetailDate.textContent = formatDate(thought.createdAt);
+
+    if (thought.title) {
+      dom.thoughtDetailTitle.textContent = thought.title;
+      dom.thoughtDetailTitle.hidden = false;
+    } else {
+      dom.thoughtDetailTitle.textContent = '';
+      dom.thoughtDetailTitle.hidden = true;
+    }
+
+    renderParagraphs(dom.thoughtDetailBody, thought.body, '');
+
+    dom.thoughtDetailActionsDefault.hidden = false;
+    dom.thoughtDetailDeleteConfirm.hidden = true;
+
+    const closeBtn = dom.thoughtDetailModal.querySelector('[data-close-modal]');
+    openModal(dom.thoughtDetailModal, closeBtn || dom.thoughtDetailEditBtn);
   }
 
   function openThoughtForm(thoughtToEdit = null) {
@@ -1905,6 +1985,12 @@
 
   function deleteThought(thoughtId) {
     state.thoughts = state.thoughts.filter((t) => t.id !== thoughtId);
+    if (state.selectedThoughtId === thoughtId) {
+      state.selectedThoughtId = null;
+      if (dom.thoughtDetailModal && !dom.thoughtDetailModal.hidden) {
+        closeModal(dom.thoughtDetailModal);
+      }
+    }
     saveThoughts();
     renderThoughts();
     showToast('Note deleted.');
@@ -2167,6 +2253,38 @@
     dom.openAddThoughtBtn.addEventListener('click', () => openThoughtForm(null));
     dom.emptyAddThoughtBtn.addEventListener('click', () => openThoughtForm(null));
     dom.thoughtForm.addEventListener('submit', handleThoughtFormSubmit);
+
+    // Thought reader modal actions
+    if (dom.thoughtDetailEditBtn) {
+      dom.thoughtDetailEditBtn.addEventListener('click', () => {
+        const thought = state.thoughts.find((t) => t.id === state.selectedThoughtId);
+        if (!thought) return;
+        closeModal(dom.thoughtDetailModal);
+        openThoughtForm(thought);
+      });
+    }
+
+    if (dom.thoughtDetailDeleteTrigger) {
+      dom.thoughtDetailDeleteTrigger.addEventListener('click', () => {
+        dom.thoughtDetailActionsDefault.hidden = true;
+        dom.thoughtDetailDeleteConfirm.hidden = false;
+      });
+    }
+
+    if (dom.thoughtDetailDeleteCancel) {
+      dom.thoughtDetailDeleteCancel.addEventListener('click', () => {
+        dom.thoughtDetailDeleteConfirm.hidden = true;
+        dom.thoughtDetailActionsDefault.hidden = false;
+      });
+    }
+
+    if (dom.thoughtDetailDeleteConfirmBtn) {
+      dom.thoughtDetailDeleteConfirmBtn.addEventListener('click', () => {
+        if (state.selectedThoughtId) {
+          deleteThought(state.selectedThoughtId);
+        }
+      });
+    }
 
     // Export / Import JSON
     dom.exportJsonBtn.addEventListener('click', exportBackupJson);
