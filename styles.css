@@ -499,17 +499,21 @@ a {
 }
 
 .profile-block {
-  margin-top: 2.5rem;
+  margin-top: 2.35rem;
+}
+
+.profile-block-compact {
+  margin-top: 1.9rem;
 }
 
 .block-header {
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.75rem;
 }
 
 .block-title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -519,12 +523,72 @@ a {
 .education-card,
 .info-card,
 .timeline-card,
-.recognition-card {
+.recognition-card,
+.compact-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
   overflow: hidden;
+}
+
+/* Minimalist 1-Line Editorial Rows */
+.compact-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compact-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.82rem 1.35rem;
+}
+
+.compact-row + .compact-row {
+  border-top: 1px solid var(--border);
+}
+
+.compact-row-year {
+  justify-content: flex-start;
+  gap: 1.15rem;
+}
+
+.compact-primary {
+  font-size: 0.93rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-heading);
+}
+
+.compact-secondary {
+  font-weight: 400;
+  color: var(--text-body);
+}
+
+.compact-sep {
+  color: var(--border-strong);
+  margin: 0 0.15rem;
+}
+
+.compact-date {
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.compact-year {
+  flex-shrink: 0;
+  width: 40px;
+  font-family: var(--font-serif);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--accent-sage-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .education-item {
@@ -2589,6 +2653,17 @@ a {
     flex-direction: column;
     gap: 0.65rem;
     padding: 1.25rem;
+  }
+
+  .compact-row {
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.85rem 1.15rem;
+  }
+
+  .compact-row-year {
+    flex-direction: row;
+    gap: 0.8rem;
   }
 
   .entry-item,
