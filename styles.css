@@ -1290,10 +1290,11 @@ a {
   background-size: cover;
   background-position: center;
   box-shadow:
-    -1px 0 3px rgba(14, 8, 3, 0.4),
-    2px 0 6px rgba(14, 8, 3, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  transition: box-shadow 220ms ease;
+    -1px 0 3px rgba(14, 8, 3, 0.42),
+    2px 0 6px rgba(14, 8, 3, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  transition: box-shadow 220ms ease, background-color 360ms ease, color 360ms ease;
 }
 
 .book-spine:hover .spine-surface {
@@ -1303,38 +1304,123 @@ a {
     inset 0 1px 0 rgba(255, 255, 255, 0.34);
 }
 
-/* Rounded Cylinder Lighting Gradient */
+/* Rounded Cylinder Shading + Subtle Paper / Cloth Grain Overlay */
 .spine-surface::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.3) 0%,
-    rgba(255, 255, 255, 0.22) 15%,
-    rgba(255, 255, 255, 0.06) 36%,
-    rgba(0, 0, 0, 0.03) 72%,
-    rgba(0, 0, 0, 0.34) 100%
-  );
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.34) 0%,
+      rgba(255, 255, 255, 0.24) 13%,
+      rgba(255, 255, 255, 0.08) 32%,
+      rgba(0, 0, 0, 0.03) 68%,
+      rgba(0, 0, 0, 0.38) 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.035) 0px,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.03) 0px,
+      rgba(0, 0, 0, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    );
   pointer-events: none;
   z-index: 2;
 }
 
-/* Subtle Top & Bottom Embossed Spine Crease Bands */
+/* Base Bookbinding Trim Layer (customized per edition variant) */
 .spine-surface::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  top: 10px;
-  bottom: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.24);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  top: 11px;
+  bottom: 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.26);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(0, 0, 0, 0.14),
     0 1px 0 rgba(0, 0, 0, 0.14);
   pointer-events: none;
   z-index: 2;
+}
+
+/* Trim 1: Antique Gold Foil Double Bands */
+.spine-trim-gold .spine-surface::after {
+  top: 10px;
+  bottom: 10px;
+  border-top: 1.5px solid rgba(232, 198, 126, 0.88);
+  border-bottom: 1.5px solid rgba(232, 198, 126, 0.85);
+  box-shadow:
+    inset 0 3px 0 rgba(0, 0, 0, 0),
+    inset 0 4px 0 rgba(232, 198, 126, 0.45),
+    inset 0 -3px 0 rgba(0, 0, 0, 0),
+    inset 0 -4px 0 rgba(232, 198, 126, 0.42);
+}
+
+/* Trim 2: Brushed Silver Foil Rules */
+.spine-trim-silver .spine-surface::after {
+  top: 12px;
+  bottom: 12px;
+  border-top: 1.5px solid rgba(226, 234, 240, 0.78);
+  border-bottom: 1.5px solid rgba(226, 234, 240, 0.72);
+  box-shadow:
+    0 -3px 0 rgba(226, 234, 240, 0.3),
+    0 3px 0 rgba(226, 234, 240, 0.3);
+}
+
+/* Trim 3: Warm Cream Publisher Bands + Soft End-Cap Shadow */
+.spine-trim-cream .spine-surface::after {
+  top: 11px;
+  bottom: 11px;
+  border-top: 1px solid rgba(250, 246, 240, 0.68);
+  border-bottom: 1px solid rgba(250, 246, 240, 0.62);
+  box-shadow:
+    0 -11px 0 rgba(0, 0, 0, 0.12),
+    0 11px 0 rgba(0, 0, 0, 0.14);
+}
+
+/* Trim 4: Traditional Hardcover Raised Spine Ribs */
+.spine-trim-raised .spine-surface::after {
+  top: 13px;
+  bottom: 13px;
+  border-top: 2px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 2px 2px rgba(0, 0, 0, 0.26),
+    inset 0 2px 2px rgba(0, 0, 0, 0.24),
+    0 -5px 0 rgba(255, 255, 255, 0.1),
+    0 5px 0 rgba(0, 0, 0, 0.16);
+}
+
+/* Crisp Bronze / Espresso Trim Adaptation on Light Cream Spines */
+.spine-is-light .spine-surface::after {
+  border-top-color: rgba(88, 66, 48, 0.38);
+  border-bottom-color: rgba(88, 66, 48, 0.34);
+}
+
+.spine-is-light.spine-trim-gold .spine-surface::after {
+  border-top-color: rgba(168, 124, 52, 0.75);
+  border-bottom-color: rgba(168, 124, 52, 0.7);
+  box-shadow:
+    inset 0 4px 0 rgba(168, 124, 52, 0.34),
+    inset 0 -4px 0 rgba(168, 124, 52, 0.32);
+}
+
+.spine-is-light.spine-trim-silver .spine-surface::after {
+  border-top-color: rgba(94, 106, 118, 0.45);
+  border-bottom-color: rgba(94, 106, 118, 0.4);
+  box-shadow:
+    0 -3px 0 rgba(94, 106, 118, 0.2),
+    0 3px 0 rgba(94, 106, 118, 0.2);
 }
 
 /* Vertical Spine Typography (bottom-to-top upright reading) */
@@ -1343,7 +1429,7 @@ a {
   z-index: 1;
   width: 100%;
   height: 100%;
-  padding: 15px 3px 15px;
+  padding: 19px 3px 18px;
   writing-mode: vertical-rl;
   text-orientation: mixed;
   transform: rotate(180deg);
@@ -1373,20 +1459,55 @@ a {
   white-space: nowrap;
 }
 
+/* Varied Spine Typography Variants (Deterministic per book) */
+.spine-font-serif .spine-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.spine-font-italic .spine-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+
+.spine-font-boldsans .spine-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-size: calc(var(--spine-title-size, 0.78rem) * 0.94);
+}
+
+.spine-font-editorial .spine-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  font-size: calc(var(--spine-title-size, 0.78rem) * 0.95);
+}
+
 .spine-author {
   font-family: var(--font-sans);
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   font-weight: 500;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   opacity: 0.82;
   color: inherit;
   flex: 0 0 auto;
-  max-height: 34%;
+  max-height: 32%;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.spine-font-italic .spine-author {
+  font-family: var(--font-serif);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.62rem;
 }
 
 .spine-surface.has-spine-image .spine-text {

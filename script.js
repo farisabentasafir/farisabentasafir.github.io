@@ -18,6 +18,7 @@
     THOUGHTS: 'personalArchive.thoughts.v1',
     SEED_VERSION: 'personalArchive.seedVersion',
     VIEW_MODE: 'personalArchive.booksViewMode',
+    COVER_COLORS: 'personalArchive.coverColors.v1',
   };
 
   const COVER_TONES = ['sage', 'sky', 'eucalyptus', 'slate', 'linen', 'clay'];
@@ -29,6 +30,22 @@
     '#E9DFCE', // Warm Cream
     '#2E4057', // Deep Navy
     '#4E3B31', // Warm Espresso
+    '#6C4A5E', // Dusty Plum
+    '#B98B48', // Warm Ochre
+  ];
+
+  const SPINE_FONT_STYLES = [
+    'spine-font-serif',
+    'spine-font-italic',
+    'spine-font-boldsans',
+    'spine-font-editorial',
+  ];
+
+  const SPINE_TRIM_STYLES = [
+    'spine-trim-gold',
+    'spine-trim-silver',
+    'spine-trim-cream',
+    'spine-trim-raised',
   ];
 
   const MONTH_NAMES = {
@@ -260,35 +277,268 @@
     return luminance > 0.68 ? '#3A322C' : '#FAF6F0';
   }
 
+  function getSpineSeed(book) {
+    return `${book.title || ''}|${book.author || ''}`;
+  }
+
+  function getSpineStyleClasses(book) {
+    const seed = getSpineSeed(book);
+    const fontClass =
+      SPINE_FONT_STYLES[stableHash(`${seed}:font`) % SPINE_FONT_STYLES.length];
+    const trimClass =
+      SPINE_TRIM_STYLES[stableHash(`${seed}:trim`) % SPINE_TRIM_STYLES.length];
+    return [fontClass, trimClass];
+  }
+
   function getSpineWidth(book, isCompact) {
     const pages = Number(book.pages) || 0;
+    const seed = getSpineSeed(book);
     let width;
     if (pages > 0) {
-      const clamped = Math.max(90, Math.min(600, pages));
-      width = Math.round(28 + ((clamped - 90) / (600 - 90)) * 20);
+      // Scale naturally from 26px to 44px based on page count
+      const clamped = Math.max(90, Math.min(580, pages));
+      width = Math.round(26 + ((clamped - 90) / (580 - 90)) * 18);
     } else {
-      width = 30 + (stableHash(`${book.title}:w`) % 11);
+      width = 27 + (stableHash(`${seed}:w`) % 15);
     }
     if (isCompact) {
-      return Math.max(28, Math.min(42, Math.round(width * 0.9)));
+      return Math.max(26, Math.min(40, Math.round(width * 0.92)));
     }
-    return width;
+    return Math.max(26, Math.min(44, width));
   }
 
   function getSpineHeight(book, isCompact) {
     const explicit = Number(book.spineHeight) || 0;
+    const seed = getSpineSeed(book);
     let height;
-    if (explicit >= 160 && explicit <= 220) {
+    if (explicit >= 160 && explicit <= 205) {
       height = Math.round(explicit);
     } else {
-      height = 166 + (stableHash(`${book.title}:h`) % 35);
+      height = 160 + (stableHash(`${seed}:h`) % 42);
       const pages = Number(book.pages) || 0;
-      if (pages >= 400) height = Math.min(204, height + 5);
+      if (pages >= 400) height = Math.min(205, height + 5);
     }
     if (isCompact) {
-      return Math.max(165, Math.min(200, Math.round(height * 0.96)));
+      return Math.max(160, Math.min(200, Math.round(height * 0.96)));
     }
-    return Math.max(165, Math.min(205, height));
+    return Math.max(160, Math.min(205, height));
+  }
+
+  /* ------------------------------------------------------------------------
+     Lightweight Canvas Cover-Color Sampler (Graceful Cozy Fallback)
+  ------------------------------------------------------------------------ */
+  const coverColorState = {
+    cache: {},
+    inFlight: new Set(),
+    queue: [],
+    active: 0,
+    maxConcurrent: 3,
+  };
+
+  function loadCoverColorCache() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.COVER_COLORS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          coverColorState.cache = parsed;
+        }
+      }
+    } catch (_err) {
+      coverColorState.cache = {};
+    }
+  }
+
+  function saveCoverColorCache() {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEYS.COVER_COLORS,
+        JSON.stringify(coverColorState.cache)
+      );
+    } catch (_err) {
+      // Non-fatal
+    }
+  }
+
+  function rgbToHsl(r, g, b) {
+    const rn = r / 255;
+    const gn = g / 255;
+    const bn = b / 255;
+    const max = Math.max(rn, gn, bn);
+    const min = Math.min(rn, gn, bn);
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+      else if (max === gn) h = (bn - rn) / d + 2;
+      else h = (rn - gn) / d + 4;
+      h /= 6;
+    }
+    return [h, s, l];
+  }
+
+  function hslToHex(h, s, l) {
+    const hue2rgb = (p, q, t) => {
+      let tt = t;
+      if (tt < 0) tt += 1;
+      if (tt > 1) tt -= 1;
+      if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+      if (tt < 1 / 2) return q;
+      if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+      return p;
+    };
+    let r;
+    let g;
+    let b;
+    if (s === 0) {
+      r = l;
+      g = l;
+      b = l;
+    } else {
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1 / 3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1 / 3);
+    }
+    const toHex = (x) =>
+      Math.max(0, Math.min(255, Math.round(x * 255)))
+        .toString(16)
+        .padStart(2, '0')
+        .toUpperCase();
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+  }
+
+  function harmonizeBookClothHex(r, g, b) {
+    // Gently soften neon saturation and extreme lightness so sampled colors
+    // harmonize with the warm wooden bookcase and remain legible.
+    const [h, s, l] = rgbToHsl(r, g, b);
+    const cozyS = Math.min(0.42, Math.max(0.14, s * 0.65));
+    const cozyL = Math.min(0.54, Math.max(0.24, l * 0.88));
+    return hslToHex(h, cozyS, cozyL);
+  }
+
+  function applySpineColorToDom(btn, surface, hexColor) {
+    const inkColor = getSpineInkColor(hexColor);
+    const isLight = inkColor === '#3A322C';
+    btn.classList.toggle('spine-is-light', isLight);
+    surface.style.setProperty('--spine-bg', hexColor);
+    surface.style.setProperty('--spine-ink', inkColor);
+    surface.style.backgroundColor = hexColor;
+    surface.style.color = inkColor;
+  }
+
+  function drainCoverColorQueue() {
+    while (
+      coverColorState.active < coverColorState.maxConcurrent &&
+      coverColorState.queue.length > 0
+    ) {
+      const task = coverColorState.queue.shift();
+      if (!task || !task.coverUrl) continue;
+
+      // If cached while queued, apply immediately
+      const cached = coverColorState.cache[task.coverUrl];
+      if (cached) {
+        if (cached !== 'none' && task.btn.isConnected) {
+          applySpineColorToDom(task.btn, task.surface, cached);
+        }
+        continue;
+      }
+
+      if (coverColorState.inFlight.has(task.coverUrl)) continue;
+      coverColorState.inFlight.add(task.coverUrl);
+      coverColorState.active += 1;
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+
+      const finish = (sampledHex) => {
+        coverColorState.inFlight.delete(task.coverUrl);
+        coverColorState.active = Math.max(0, coverColorState.active - 1);
+        coverColorState.cache[task.coverUrl] = sampledHex || 'none';
+        saveCoverColorCache();
+        if (sampledHex && task.btn.isConnected) {
+          applySpineColorToDom(task.btn, task.surface, sampledHex);
+        }
+        drainCoverColorQueue();
+      };
+
+      img.addEventListener('load', () => {
+        try {
+          if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
+            finish(null);
+            return;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = 16;
+          canvas.height = 16;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          if (!ctx) {
+            finish(null);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, 16, 16);
+          const pixels = ctx.getImageData(0, 0, 16, 16).data;
+
+          let rSum = 0;
+          let gSum = 0;
+          let bSum = 0;
+          let weightSum = 0;
+
+          for (let i = 0; i < pixels.length; i += 4) {
+            const a = pixels[i + 3];
+            if (a < 180) continue;
+            const r = pixels[i];
+            const g = pixels[i + 1];
+            const b = pixels[i + 2];
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            // Weight more colorful, non-extreme pixels higher
+            const chroma = max - min;
+            const isNearWhite = r > 235 && g > 235 && b > 235;
+            const isNearBlack = r < 22 && g < 22 && b < 22;
+            const weight = isNearWhite || isNearBlack ? 0.15 : 1 + chroma / 90;
+            rSum += r * weight;
+            gSum += g * weight;
+            bSum += b * weight;
+            weightSum += weight;
+          }
+
+          if (weightSum > 0) {
+            const hex = harmonizeBookClothHex(
+              rSum / weightSum,
+              gSum / weightSum,
+              bSum / weightSum
+            );
+            finish(hex);
+          } else {
+            finish(null);
+          }
+        } catch (_corsErr) {
+          // Graceful fallback when cover host disallows CORS pixel access
+          finish(null);
+        }
+      });
+
+      img.addEventListener('error', () => finish(null));
+      img.src = task.coverUrl;
+    }
+  }
+
+  function queueCoverColorSample(book, btn, surface) {
+    if (!book.coverUrl || book.hasCustomSpineColor || book.spineImageUrl) return;
+    const cached = coverColorState.cache[book.coverUrl];
+    if (cached) {
+      if (cached !== 'none') {
+        applySpineColorToDom(btn, surface, cached);
+      }
+      return;
+    }
+    coverColorState.queue.push({ coverUrl: book.coverUrl, btn, surface });
+    drainCoverColorQueue();
   }
 
   function sanitizeImageUrl(url) {
@@ -780,7 +1030,8 @@
   function buildSpineElement(book, width, height) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `book-spine${book.status === 'Currently Reading' ? ' is-reading' : ''}`;
+    const [fontClass, trimClass] = getSpineStyleClasses(book);
+    btn.className = `book-spine ${fontClass} ${trimClass}${book.status === 'Currently Reading' ? ' is-reading' : ''}`;
     btn.style.width = `${width}px`;
     btn.style.height = `${height}px`;
     btn.setAttribute(
@@ -797,12 +1048,8 @@
 
     const surface = document.createElement('div');
     surface.className = 'spine-surface';
-    const bgColor = sanitizeHexColor(book.spineColor, book.title);
-    const inkColor = getSpineInkColor(bgColor);
-    surface.style.setProperty('--spine-bg', bgColor);
-    surface.style.setProperty('--spine-ink', inkColor);
-    surface.style.backgroundColor = bgColor;
-    surface.style.color = inkColor;
+    const fallbackColor = sanitizeHexColor(book.spineColor, getSpineSeed(book));
+    applySpineColorToDom(btn, surface, fallbackColor);
 
     const titleSize = width <= 29 ? '0.7rem' : width >= 40 ? '0.84rem' : '0.76rem';
     surface.style.setProperty('--spine-title-size', titleSize);
@@ -810,6 +1057,8 @@
     if (book.spineImageUrl) {
       surface.classList.add('has-spine-image');
       surface.style.backgroundImage = `url("${book.spineImageUrl.replace(/"/g, '%22')}")`;
+    } else {
+      queueCoverColorSample(book, btn, surface);
     }
 
     const textWrap = document.createElement('span');
@@ -1954,6 +2203,7 @@
     if (dom.footerYear) {
       dom.footerYear.textContent = String(new Date().getFullYear());
     }
+    loadCoverColorCache();
     loadStateFromStorage();
     bindEvents();
     renderBookshelf();
