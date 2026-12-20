@@ -2283,8 +2283,13 @@ a {
 
 /* Full Thought Reader Modal */
 .modal-card-thought-reader {
-  max-width: 660px;
+  max-width: 680px;
   padding: 2rem 2.25rem 2.1rem;
+}
+
+.thought-excerpt em,
+.thought-body em {
+  font-style: italic;
 }
 
 .thought-reader-top {

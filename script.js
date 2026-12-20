@@ -17,6 +17,7 @@
     BOOKS: 'personalArchive.books.v1',
     THOUGHTS: 'personalArchive.thoughts.v1',
     SEED_VERSION: 'personalArchive.seedVersion',
+    THOUGHTS_SEED_VERSION: 'personalArchive.thoughtsSeedVersion',
     VIEW_MODE: 'personalArchive.booksViewMode',
     COVER_COLORS: 'personalArchive.coverColors.v1',
   };
@@ -71,6 +72,28 @@
   const DEFAULT_BOOKS = Array.isArray(window.GOODREADS_BOOKS)
     ? window.GOODREADS_BOOKS
     : [];
+
+  /* EDIT HERE: Published notes shown by default in "What's on My Mind" */
+  const CURRENT_THOUGHTS_SEED_VERSION = 'thoughts-2026-12-21-v1';
+
+  const DEFAULT_THOUGHTS = [
+    {
+      id: 'thought-the-one-hobby-that-stayed',
+      title: 'The One Hobby That Stayed',
+      createdAt: '2026-12-21T12:00:00Z',
+      body: [
+        'If I had to pick the one hobby that has lasted the longest, it’s reading.',
+        'My earliest memory of it goes back even before kindergarten. I went to a school event, recited two poems, and received two little storybooks as a gift. I was so happy—I read them over and over. Later, my father bought me *Thakurmar Jhuli*, and I read that one multiple times too. There was another storybook I had—I don’t even remember where it came from—that I used to read in dim light while pretending to my mother that I was asleep. Whenever a new year’s schoolbooks arrived, I tore through all the stories as fast as I could, and often ended up reading my older siblings\' or seniors’ storybooks too.',
+        'In high school, there were books from Bishwo Sahitya Kendro, and I used to borrow them constantly. I remember reading while walking to school just to finish in time to return them, hiding books under my bed from my mother, and tucking storybooks beneath my textbooks so it looked like I was studying. I even won four books as a prize for reading and participating in a quiz.',
+        'When I was an SSC candidate, a book fair was going on, and my mother took me along and told me to buy two books. It was the very first time I was buying books of my own choosing, and I honestly had no idea what to pick. Back then, I didn’t have a favorite genre or writer. Ammu suggested Humayun Ahmed since he was famous and I already had one of his books, so I bought one by Humayun Ahmed and one by Zafar Iqbal. My exams were literally going on while I read them—I couldn’t stop laughing, and had to pull the blanket over my head so no one would hear me.',
+        'In college, we had a library full of all kinds of books. I used to wait there between the end of my classes and the start of my private lessons, which is where I read *Sherlock Holmes* and so many others. After moving to Dhaka for university, I didn’t miss a single year of the book fair, buying myself at least two books each time. That was when I truly started building my own collection.',
+        'Around my third year, my boyfriend gifted me an entire carton of books—mostly spiritual Islamic books, which I still enjoyed so much. By then, I had finally found my favorite genre: thrillers and mysteries, and some of the most popular thriller series ended up on my shelf.',
+        'After university, when I thought about sitting for the IELTS exam, I figured I should start reading in English, so I picked up a few easy self-help books. Then I met a student of mine who was a big reader, borrowed one English thriller novel from her, and that was it—I fell completely in love with English thrillers.',
+        'At first, I bought or borrowed physical copies, until I realized I’d need far too much space and money to keep up with how much I wanted to read. So I started reading on my phone—Moon+ Reader was an amazing app for that. When motherhood hit, I knew I wouldn’t be able to read the way I used to, yet I still managed to finish ten books in my first year of pregnancy and motherhood. My husband gave me a Kindle as a motherhood gift, and it has been such a help.',
+        'Now, I read almost every single day after the baby falls asleep. It’s the one quiet constant that followed me from a dim bedroom before kindergarten all the way here.',
+      ].join('\n\n'),
+    },
+  ];
 
   /* ------------------------------------------------------------------------
      Application State
@@ -579,6 +602,31 @@
     }, 3000);
   }
 
+  function appendFormattedInlineText(parentEl, text) {
+    const str = String(text || '');
+    const pattern = /\*([^*\n]+?)\*/g;
+    let lastIndex = 0;
+    let match;
+
+    while ((match = pattern.exec(str)) !== null) {
+      const inner = match[1];
+      if (!inner || /^\s|\s$/.test(inner)) {
+        continue;
+      }
+      if (match.index > lastIndex) {
+        parentEl.appendChild(document.createTextNode(str.slice(lastIndex, match.index)));
+      }
+      const em = document.createElement('em');
+      em.textContent = inner;
+      parentEl.appendChild(em);
+      lastIndex = pattern.lastIndex;
+    }
+
+    if (lastIndex < str.length) {
+      parentEl.appendChild(document.createTextNode(str.slice(lastIndex)));
+    }
+  }
+
   function renderParagraphs(container, text, emptyFallbackText) {
     container.innerHTML = '';
     const cleaned = String(text || '').trim();
@@ -597,7 +645,7 @@
       const trimmedChunk = chunk.trim();
       if (!trimmedChunk) return;
       const p = document.createElement('p');
-      p.textContent = trimmedChunk;
+      appendFormattedInlineText(p, trimmedChunk);
       container.appendChild(p);
     });
   }
@@ -668,16 +716,43 @@
 
     try {
       const savedThoughts = window.localStorage.getItem(STORAGE_KEYS.THOUGHTS);
+      const savedThoughtsSeed = window.localStorage.getItem(
+        STORAGE_KEYS.THOUGHTS_SEED_VERSION
+      );
+
       if (savedThoughts === null) {
-        state.thoughts = [];
+        state.thoughts = DEFAULT_THOUGHTS.map(normalizeThought);
+        saveThoughts();
+        window.localStorage.setItem(
+          STORAGE_KEYS.THOUGHTS_SEED_VERSION,
+          CURRENT_THOUGHTS_SEED_VERSION
+        );
       } else {
         const parsedThoughts = JSON.parse(savedThoughts);
-        state.thoughts = Array.isArray(parsedThoughts)
+        const existingThoughts = Array.isArray(parsedThoughts)
           ? parsedThoughts.map(normalizeThought)
           : [];
+
+        if (
+          savedThoughtsSeed !== CURRENT_THOUGHTS_SEED_VERSION &&
+          DEFAULT_THOUGHTS.length > 0
+        ) {
+          const existingIds = new Set(existingThoughts.map((t) => t.id));
+          const incomingDefaults = DEFAULT_THOUGHTS.map(normalizeThought).filter(
+            (t) => !existingIds.has(t.id)
+          );
+          state.thoughts = [...incomingDefaults, ...existingThoughts];
+          saveThoughts();
+          window.localStorage.setItem(
+            STORAGE_KEYS.THOUGHTS_SEED_VERSION,
+            CURRENT_THOUGHTS_SEED_VERSION
+          );
+        } else {
+          state.thoughts = existingThoughts;
+        }
       }
     } catch (_err) {
-      state.thoughts = [];
+      state.thoughts = DEFAULT_THOUGHTS.map(normalizeThought);
     }
   }
 
@@ -1828,7 +1903,7 @@
 
       const excerptEl = document.createElement('p');
       excerptEl.className = 'thought-excerpt';
-      excerptEl.textContent = buildThoughtExcerpt(thought.body);
+      appendFormattedInlineText(excerptEl, buildThoughtExcerpt(thought.body));
       card.appendChild(excerptEl);
 
       const footer = document.createElement('div');
