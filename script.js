@@ -1043,8 +1043,8 @@
 
     dom.recapEmpty.hidden = true;
 
-    // 3 covers per floating shelf on desktop/tablet, 2 per row on smaller mobile screens
-    const perRow = window.innerWidth <= 600 ? 2 : 3;
+    // 3 covers side-by-side per floating shelf across desktop, tablet, and mobile
+    const perRow = 3;
     const fragment = document.createDocumentFragment();
 
     for (let i = 0; i < matchingBooks.length; i += perRow) {
