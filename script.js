@@ -216,14 +216,14 @@
     const pages = Number(book.pages) || 0;
     let width;
     if (pages > 0) {
-      // Scale naturally from ~26px (thin/short) to ~48px (thick/550+ pages)
+      // Scale naturally from 28px (thin/short) to 48px (thick/550+ pages)
       const clamped = Math.max(90, Math.min(600, pages));
-      width = Math.round(26 + ((clamped - 90) / (600 - 90)) * 22);
+      width = Math.round(28 + ((clamped - 90) / (600 - 90)) * 20);
     } else {
-      width = 28 + (stableHash(`${book.title}:w`) % 13);
+      width = 30 + (stableHash(`${book.title}:w`) % 11);
     }
     if (isCompact) {
-      return Math.max(24, Math.min(42, Math.round(width * 0.9)));
+      return Math.max(28, Math.min(42, Math.round(width * 0.9)));
     }
     return width;
   }
@@ -231,17 +231,17 @@
   function getSpineHeight(book, isCompact) {
     const explicit = Number(book.spineHeight) || 0;
     let height;
-    if (explicit >= 150 && explicit <= 220) {
+    if (explicit >= 160 && explicit <= 220) {
       height = Math.round(explicit);
     } else {
-      height = 166 + (stableHash(`${book.title}:h`) % 36);
+      height = 166 + (stableHash(`${book.title}:h`) % 35);
       const pages = Number(book.pages) || 0;
-      if (pages >= 400) height = Math.min(205, height + 5);
+      if (pages >= 400) height = Math.min(204, height + 5);
     }
     if (isCompact) {
-      return Math.round(height * 0.88);
+      return Math.max(165, Math.min(200, Math.round(height * 0.96)));
     }
-    return height;
+    return Math.max(165, Math.min(205, height));
   }
 
   function sanitizeImageUrl(url) {
@@ -748,9 +748,11 @@
     const inkColor = getSpineInkColor(bgColor);
     surface.style.setProperty('--spine-bg', bgColor);
     surface.style.setProperty('--spine-ink', inkColor);
+    surface.style.backgroundColor = bgColor;
+    surface.style.color = inkColor;
 
     // Scale title font smoothly with spine thickness
-    const titleSize = width <= 28 ? '0.68rem' : width >= 40 ? '0.84rem' : '0.76rem';
+    const titleSize = width <= 29 ? '0.7rem' : width >= 40 ? '0.84rem' : '0.76rem';
     surface.style.setProperty('--spine-title-size', titleSize);
 
     if (book.spineImageUrl) {
@@ -794,7 +796,7 @@
     dom.bookcaseShelf.innerHTML = '';
 
     const isCompact = window.innerWidth <= 680;
-    const gap = isCompact ? 2.5 : 3;
+    const gap = 3;
     const frameHorizontalInset = isCompact ? 48 : 68; // outer rails + bay padding + breathing room
     const measuredWidth = dom.bookcaseShelf.clientWidth;
     const fallbackWidth = Math.min(980, window.innerWidth - 32);

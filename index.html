@@ -26,8 +26,8 @@
     rel="stylesheet"
   />
 
-  <!-- Relative path for seamless GitHub Pages hosting -->
-  <link rel="stylesheet" href="styles.css" />
+  <!-- Relative path with cache-busting version for GitHub Pages -->
+  <link rel="stylesheet" href="styles.css?v=20261220-shelf2" />
 </head>
 <body>
   <div class="site-shell">
@@ -416,13 +416,7 @@
                   data-view="shelf"
                   aria-pressed="true"
                 >
-                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                    <rect x="2.5" y="3" width="3.2" height="11" rx="0.8" stroke="currentColor" stroke-width="1.35" />
-                    <rect x="7.4" y="4.5" width="3.2" height="9.5" rx="0.8" stroke="currentColor" stroke-width="1.35" />
-                    <rect x="12.3" y="2.2" width="3.2" height="11.8" rx="0.8" stroke="currentColor" stroke-width="1.35" />
-                    <path d="M1.5 15.5h15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-                  </svg>
-                  <span>Shelf View</span>
+                  Shelf
                 </button>
                 <button
                   type="button"
@@ -431,13 +425,7 @@
                   data-view="grid"
                   aria-pressed="false"
                 >
-                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                    <rect x="2.5" y="2.5" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.35" />
-                    <rect x="10.3" y="2.5" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.35" />
-                    <rect x="2.5" y="10.3" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.35" />
-                    <rect x="10.3" y="10.3" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.35" />
-                  </svg>
-                  <span>Grid View</span>
+                  Grid
                 </button>
               </div>
 
@@ -484,7 +472,7 @@
             </div>
 
             <div class="bookshelf-search-wrap">
-              <svg class="bookshelf-search-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <svg class="bookshelf-search-icon" width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <circle cx="8" cy="8" r="5.25" stroke="currentColor" stroke-width="1.5" />
                 <path d="M12 12l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
               </svg>
@@ -943,8 +931,8 @@
   <!-- Gentle Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Relative paths for seamless GitHub Pages hosting -->
-  <script src="books-data.js"></script>
-  <script src="script.js"></script>
+  <!-- Relative paths with cache-busting versions for GitHub Pages -->
+  <script src="books-data.js?v=20261220-shelf2"></script>
+  <script src="script.js?v=20261220-shelf2"></script>
 </body>
 </html>

@@ -1181,28 +1181,36 @@ a {
 
 .bookcase-bay {
   position: relative;
-  background-color: #463222;
+  background-color: #3E352F;
   background-image:
     repeating-linear-gradient(
       90deg,
-      rgba(255, 238, 215, 0.018) 0px,
-      rgba(255, 238, 215, 0.018) 28px,
-      rgba(20, 11, 5, 0.055) 28px,
-      rgba(20, 11, 5, 0.055) 30px
+      rgba(255, 240, 224, 0.018) 0px,
+      rgba(255, 240, 224, 0.018) 28px,
+      rgba(18, 12, 8, 0.05) 28px,
+      rgba(18, 12, 8, 0.05) 30px
     ),
-    linear-gradient(180deg, #3A281B 0%, #4A3524 28%, #543D29 100%);
+    linear-gradient(180deg, #332B26 0%, #3E352F 32%, #4A3F38 100%);
   box-shadow:
-    inset 0 15px 22px -6px rgba(16, 9, 4, 0.58),
-    inset 11px 0 16px -6px rgba(16, 9, 4, 0.4),
-    inset -11px 0 16px -6px rgba(16, 9, 4, 0.4);
-  border-left: 1px solid rgba(30, 17, 8, 0.45);
-  border-right: 1px solid rgba(30, 17, 8, 0.45);
+    inset 0 15px 22px -6px rgba(16, 10, 6, 0.56),
+    inset 11px 0 16px -6px rgba(16, 10, 6, 0.38),
+    inset -11px 0 16px -6px rgba(16, 10, 6, 0.38);
+  border-left: 1px solid rgba(30, 18, 10, 0.45);
+  border-right: 1px solid rgba(30, 18, 10, 0.45);
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+}
+
+.bookcase-bay::-webkit-scrollbar {
+  display: none;
 }
 
 .shelf-books {
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
+  flex-wrap: nowrap;
   gap: 3px;
   padding: 28px 14px 0;
   min-height: 232px;
@@ -1211,30 +1219,30 @@ a {
 /* Thick Horizontal Wooden Shelf Plank */
 .bookcase-plank {
   position: relative;
-  height: 16px;
+  height: 15px;
   z-index: 3;
-  background-color: #966E49;
+  background-color: #7A5C43;
   background-image:
     repeating-linear-gradient(
       0deg,
-      rgba(255, 238, 218, 0.05) 0px,
-      rgba(255, 238, 218, 0.05) 1px,
-      rgba(45, 25, 12, 0.05) 1px,
-      rgba(45, 25, 12, 0.05) 4px
+      rgba(255, 238, 218, 0.045) 0px,
+      rgba(255, 238, 218, 0.045) 1px,
+      rgba(38, 22, 11, 0.05) 1px,
+      rgba(38, 22, 11, 0.05) 4px
     ),
-    linear-gradient(180deg, #B89068 0%, #9F764F 24%, #87603D 78%, #6D4C2F 100%);
-  border-top: 1px solid rgba(255, 243, 226, 0.45);
-  border-bottom: 1px solid rgba(42, 24, 11, 0.55);
+    linear-gradient(180deg, #8F6D51 0%, #7A5C43 26%, #6B4F39 74%, #5E4532 100%);
+  border-top: 1px solid rgba(255, 240, 222, 0.42);
+  border-bottom: 1px solid rgba(36, 22, 12, 0.6);
   box-shadow:
     0 9px 16px -2px rgba(18, 10, 4, 0.52),
-    inset 0 1px 0 rgba(255, 244, 228, 0.3);
+    inset 0 1px 0 rgba(255, 242, 224, 0.28);
 }
 
 /* Bottom Base Plinth of the Bookcase */
 .bookcase-base {
   height: 14px;
   margin: 0 -15px;
-  background: linear-gradient(180deg, #724F32 0%, #5B3E26 100%);
+  background: linear-gradient(180deg, #6A4E38 0%, #523B2A 100%);
   border-top: 1px solid rgba(255, 236, 214, 0.16);
 }
 
@@ -1243,6 +1251,7 @@ a {
   position: relative;
   flex: 0 0 auto;
   padding: 0;
+  margin: 0;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -1328,20 +1337,24 @@ a {
   z-index: 2;
 }
 
-/* Vertical Spine Typography */
+/* Vertical Spine Typography (bottom-to-top upright reading) */
 .spine-text {
   position: relative;
   z-index: 1;
   width: 100%;
   height: 100%;
-  padding: 16px 3px 14px;
+  padding: 15px 3px 15px;
   writing-mode: vertical-rl;
   text-orientation: mixed;
+  transform: rotate(180deg);
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
   justify-content: space-between;
   gap: 7px;
-  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   user-select: none;
 }
 
@@ -1354,6 +1367,7 @@ a {
   color: inherit;
   flex: 1 1 auto;
   min-height: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1361,14 +1375,15 @@ a {
 
 .spine-author {
   font-family: var(--font-sans);
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 500;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  opacity: 0.8;
+  opacity: 0.82;
   color: inherit;
   flex: 0 0 auto;
-  max-height: 36%;
+  max-height: 34%;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2694,8 +2709,8 @@ a {
   }
 
   .view-toggle-btn {
-    padding: 0.35rem 0.7rem;
-    font-size: 0.8rem;
+    padding: 0.36rem 0.88rem;
+    font-size: 0.83rem;
   }
 
   .bookcase-frame {
@@ -2705,8 +2720,8 @@ a {
 
   .shelf-books {
     padding: 22px 8px 0;
-    gap: 2.5px;
-    min-height: 202px;
+    gap: 3px;
+    min-height: 222px;
   }
 
   .bookcase-plank {
