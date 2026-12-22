@@ -20,6 +20,20 @@
 
 window.PUBLISHED_THOUGHTS = [
   {
+    id: 'thought-i-dont-have-a-hobby-i-have-approximately-seventeen',
+    title: 'I Don’t Have a Hobby. I Have Approximately Seventeen.',
+    createdAt: '2026-12-22T15:00:00Z',
+    body: [
+      'I started exploring different hobbies the moment I got to make my own decisions and had a little money of my own. I bought books, tried house plants, and kept birds as pets. Later, after marriage—when I had my own home, quit my job, and finally had both time and space—I started leaning into anything that captured my attention. I learned painting, crocheting, and baking straight from YouTube.',
+      "I’ve always been a little choosy; I don’t want to try *every* activity out there, just the ones that let me create something or add to my home. As a child, I didn’t have much privilege, and I was always shy about asking for money. Every hobby and every new thing costs something, and I didn't want to bother my parents, so I was a low-demand kid. I stuck to what was available at school and free—singing, drawing, debate, science fair projects, and later becoming a club vice president at university. My family encouraged some things, not all, so most of my interests were my own discovery. My husband, on the other hand, has always been supportive of whatever I try—he gifted me so many books, including the Kindle I use now. Maybe that's why I'm only just finding my creative side at this stage of life.",
+      'The problem is, I tend to lose interest after a few days, or run out of time, and my mind wanders off to the next thing. I like to paint, but I worry too much about how it looks and get impatient—I feel like I have to finish a project in one sitting, which takes hours. I love crocheting too; creating something from scratch brings me so much joy, yet doing a big project starts to feel boring. I loved raising plants and used to decorate my rooms and balcony so well. I kept two pet birds, too, until one of them died and broke my heart, which slowly faded my interest in keeping birds (though I held onto the other for a long time). I even tried baking bread and cakes for a while before it started feeling like too much work.',
+      'Then motherhood hit, and time became the most precious thing I have. The peaceful period of exploring myself whenever I wanted ended. Now, the energy it takes to water all those plants or finish a big project just isn’t there.',
+      'People on the internet and self-help books always say that if you turn something you love into a profession, everything becomes easy. But I can’t even finish a big project on my own—how am I supposed to turn it into a career? Sometimes I feel like I’m just good for nothing, like there isn’t a single thing I’m good enough at to build an identity around.',
+      'When I try to be a little kinder to myself, though, I remind myself that hobbies aren’t meant to be your identity. They are just things to enjoy. It’s okay to have many hobbies and pick them up at different seasons of life. It’s fine to feel bored even with seventeen more things waiting to be tried.',
+      'Maybe the quiet identity crisis of being a stay-at-home mom is what makes me feel guilty for having so many hobbies and mastering none. Still, there is one thing that has stayed with me from childhood all the way into motherhood: reading. Even when I hit a reading block, I always come back to it. It’s my own little space—and for now, that’s more than enough.',
+    ].join('\n\n'),
+  },
+  {
     id: 'thought-travelling-while-we-can',
     title: 'Travelling, While We Can',
     createdAt: '2026-12-22T14:00:00Z',
