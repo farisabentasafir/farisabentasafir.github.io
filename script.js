@@ -74,9 +74,24 @@
     : [];
 
   /* EDIT HERE: Published notes shown by default in "What's on My Mind" */
-  const CURRENT_THOUGHTS_SEED_VERSION = 'thoughts-2026-12-21-v1';
+  const CURRENT_THOUGHTS_SEED_VERSION = 'thoughts-2026-12-22-v2';
 
   const DEFAULT_THOUGHTS = [
+    {
+      id: 'thought-returning-to-tech-one-prompt-at-a-time',
+      title: 'Returning to Tech, One Prompt at a Time',
+      createdAt: '2026-12-22T12:00:00Z',
+      body: [
+        'I am 17 months postpartum now, and while life with a toddler is still chaotic, it has finally settled into a little more of a rhythm. With a bit of breathing space back—and a helping hand finally giving me some peace of mind—I had a rare window of time that belonged to me.',
+        'The timing couldn’t have been better. We had just set up a workstation for Mehedi to work on personal projects, and seeing it sparked an urge I hadn’t felt in years: I wanted to build something of my own again. I started small by making a storybook for Fahmee. I love to write, but creating illustrations from scratch would never have been possible for me on my own. Seeing a little book made by me, just for my son, come together because of AI felt genuinely amazing—and finishing it made me want to keep going.',
+        'For a long time, I’d wanted a blog site of my own—a quiet corner of the internet to put my thoughts. I had tried many times before, and never quite made it to a finished product. This time, I knew AI could help me build it. What I didn’t realize was that AI wouldn’t just *help*—it would practically build the whole thing for me. I simply imagined what I wanted the site to look like and what I wanted to share, and within a few hours, it was done.',
+        'As someone who hadn’t sat down at a PC in more than three years, I was astonished. For the first time, I genuinely understood why my friends in IT are nervous about AI taking their jobs.',
+        'Still, seeing the things roaming around in my head come together that quickly felt deeply hopeful. My site isn’t just for posting blogs—it also has my favorite section, *"What I Read!"* Since I mostly read e-books, it felt so good to finally see all the books I’ve read sitting together on a digital shelf. That alone sparked a whole new idea: maybe I should build a mobile app so everyone can have the fun of a digital bookshelf of their own. A few years ago, I wouldn’t even have thought about making a mobile app.',
+        'For those of us who stepped away from coding, research, and tech because of home and family responsibilities, AI opens a door. It gives us the courage to build the things we used to avoid because we felt rusty or didn’t have the skills to start from scratch.',
+        'At the same time, there is a quiet catch: watching a site appear in hours didn’t give me quite the same satisfaction as writing my very first \'hello world\' code. Maybe that’s just the trade-off of a fast-moving world, and maybe I simply need to pick up the pace.',
+        'Even so, sitting back down at a screen felt like waking up a part of myself I’d put on hold after four years of university. I’m still playing with my toddler in between thoughts, still living in the middle of motherhood—just holding onto this returning spark of tech right alongside it. And for now, I’m grateful to have both.',
+      ].join('\n\n'),
+    },
     {
       id: 'thought-the-one-hobby-that-stayed',
       title: 'The One Hobby That Stayed',
