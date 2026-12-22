@@ -27,7 +27,7 @@
   />
 
   <!-- Relative path with cache-busting version for GitHub Pages -->
-  <link rel="stylesheet" href="styles.css?v=20261222-essay3" />
+  <link rel="stylesheet" href="styles.css?v=20261222-readonly1" />
 </head>
 <body>
   <div class="site-shell">
@@ -437,11 +437,6 @@
                   Grid
                 </button>
               </div>
-
-              <button type="button" class="btn btn-primary" id="open-add-book-btn">
-                <span class="btn-plus" aria-hidden="true">+</span>
-                <span>Add Book</span>
-              </button>
             </div>
           </div>
 
@@ -587,11 +582,8 @@
               </svg>
             </div>
             <p class="empty-message" id="bookshelf-empty-text">
-              Your bookshelf is waiting for its first volume.
+              No matching books on the shelf.
             </p>
-            <button type="button" class="btn btn-secondary" id="empty-add-book-btn">
-              + Add a Book
-            </button>
           </div>
         </div>
       </section>
@@ -614,17 +606,13 @@
                 Quiet notes, passing observations, and unpolished reflections.
               </p>
             </div>
-            <button type="button" class="btn btn-primary" id="open-add-thought-btn">
-              <span class="btn-plus" aria-hidden="true">+</span>
-              <span>Write a Thought</span>
-            </button>
           </div>
 
-          <!-- Single-column Editorial Feed (populated by script.js) -->
+          <!-- Single-column Editorial Feed (populated by script.js from thoughts-data.js) -->
           <div class="thoughts-feed" id="thoughts-feed" aria-live="polite"></div>
 
-          <!-- Clean Empty State (starts empty by default) -->
-          <div class="empty-state empty-state-thoughts" id="thoughts-empty">
+          <!-- Clean Empty State -->
+          <div class="empty-state empty-state-thoughts" id="thoughts-empty" hidden>
             <div class="empty-icon" aria-hidden="true">
               <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
@@ -642,17 +630,14 @@
                 />
               </svg>
             </div>
-            <p class="empty-message">No thoughts published yet. Write your first note.</p>
-            <button type="button" class="btn btn-secondary" id="empty-add-thought-btn">
-              + Write a Thought
-            </button>
+            <p class="empty-message">No thoughts published yet.</p>
           </div>
         </div>
       </section>
     </main>
 
     <!-- ============================================================
-         MINIMAL FOOTER WITH JSON BACKUP & SYNC
+         MINIMAL FOOTER
     ============================================================ -->
     <footer class="site-footer">
       <div class="footer-inner">
@@ -661,221 +646,13 @@
           <p class="footer-credit">
             &copy; <span id="footer-year">2026</span> Farisa Benta Safir
           </p>
-          <p class="footer-note">Saved privately in this browser</p>
-        </div>
-
-        <div class="footer-actions" aria-label="Backup and sync controls">
-          <button type="button" class="btn-ghost" id="export-json-btn">
-            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path
-                d="M9 3v8.5m0 0L5.75 8.25M9 11.5l3.25-3.25M3.5 13.25v1c0 .69.56 1.25 1.25 1.25h8.5c.69 0 1.25-.56 1.25-1.25v-1"
-                stroke="currentColor"
-                stroke-width="1.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <span>Export JSON</span>
-          </button>
-
-          <button type="button" class="btn-ghost" id="import-json-btn">
-            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path
-                d="M9 11.5V3m0 0L5.75 6.25M9 3l3.25 3.25M3.5 13.25v1c0 .69.56 1.25 1.25 1.25h8.5c.69 0 1.25-.56 1.25-1.25v-1"
-                stroke="currentColor"
-                stroke-width="1.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <span>Import JSON</span>
-          </button>
-
-          <input
-            type="file"
-            id="import-file-input"
-            accept="application/json,.json"
-            hidden
-          />
         </div>
       </div>
     </footer>
   </div>
 
   <!-- ============================================================
-       MODAL 1: ADD / EDIT BOOK
-  ============================================================ -->
-  <div class="modal-backdrop" id="book-form-modal" role="dialog" aria-modal="true" aria-labelledby="book-form-title" hidden>
-    <div class="modal-card modal-card-form">
-      <div class="modal-header">
-        <h3 class="modal-title" id="book-form-title">Add a Book</h3>
-        <button type="button" class="modal-close" data-close-modal="book-form-modal" aria-label="Close modal">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-
-      <form id="book-form" class="modal-form" novalidate>
-        <input type="hidden" id="book-id-input" />
-
-        <div class="form-group">
-          <label class="form-label" for="book-title-input">Book Title <span class="required-mark">*</span></label>
-          <input
-            type="text"
-            id="book-title-input"
-            class="form-input"
-            placeholder="e.g., The Remains of the Day"
-            required
-            autocomplete="off"
-          />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="book-author-input">Author <span class="required-mark">*</span></label>
-          <input
-            type="text"
-            id="book-author-input"
-            class="form-input"
-            placeholder="e.g., Kazuo Ishiguro"
-            required
-            autocomplete="off"
-          />
-        </div>
-
-        <div class="form-row-two">
-          <div class="form-group">
-            <span class="form-label" id="book-status-label">Status</span>
-            <div class="status-selector" role="radiogroup" aria-labelledby="book-status-label">
-              <label class="status-option">
-                <input type="radio" name="bookStatus" value="Currently Reading" id="status-currently-reading" checked />
-                <span>Currently Reading</span>
-              </label>
-              <label class="status-option">
-                <input type="radio" name="bookStatus" value="Read" id="status-read" />
-                <span>Read</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <span class="form-label" id="book-rating-label">Rating</span>
-            <div class="star-picker" id="star-picker" role="radiogroup" aria-labelledby="book-rating-label">
-              <button type="button" class="star-btn" data-star="1" aria-label="1 star">★</button>
-              <button type="button" class="star-btn" data-star="2" aria-label="2 stars">★</button>
-              <button type="button" class="star-btn" data-star="3" aria-label="3 stars">★</button>
-              <button type="button" class="star-btn" data-star="4" aria-label="4 stars">★</button>
-              <button type="button" class="star-btn" data-star="5" aria-label="5 stars">★</button>
-              <button type="button" class="star-clear" id="star-clear-btn" title="Clear rating">Clear</button>
-            </div>
-            <input type="hidden" id="book-rating-input" value="0" />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <span class="form-label" id="book-spine-color-label">Spine Color</span>
-          <div class="color-picker-row" role="radiogroup" aria-labelledby="book-spine-color-label">
-            <button type="button" class="color-swatch is-selected" data-color="#6B846B" style="background-color: #6B846B;" title="Sage Green" aria-label="Sage Green"></button>
-            <button type="button" class="color-swatch" data-color="#7FA6C2" style="background-color: #7FA6C2;" title="Soft Sky Blue" aria-label="Soft Sky Blue"></button>
-            <button type="button" class="color-swatch" data-color="#B8735B" style="background-color: #B8735B;" title="Muted Terracotta" aria-label="Muted Terracotta"></button>
-            <button type="button" class="color-swatch color-swatch-light" data-color="#E9DFCE" style="background-color: #E9DFCE;" title="Warm Cream" aria-label="Warm Cream"></button>
-            <button type="button" class="color-swatch" data-color="#2E4057" style="background-color: #2E4057;" title="Deep Navy" aria-label="Deep Navy"></button>
-            <button type="button" class="color-swatch" data-color="#4E3B31" style="background-color: #4E3B31;" title="Warm Espresso" aria-label="Warm Espresso"></button>
-            <button type="button" class="color-swatch" data-color="#6C4A5E" style="background-color: #6C4A5E;" title="Dusty Plum" aria-label="Dusty Plum"></button>
-            <button type="button" class="color-swatch" data-color="#B98B48" style="background-color: #B98B48;" title="Warm Ochre" aria-label="Warm Ochre"></button>
-            <label class="color-custom-wrap" title="Choose a custom spine color">
-              <input type="color" id="book-custom-color-input" class="color-custom-input" value="#6B846B" aria-label="Custom spine color" />
-              <span class="color-custom-label">Custom</span>
-            </label>
-          </div>
-          <input type="hidden" id="book-spine-color-input" value="#6B846B" />
-        </div>
-
-        <div class="form-row-three">
-          <div class="form-group">
-            <label class="form-label" for="book-date-finished-input">Date Finished <span class="optional-mark">(optional)</span></label>
-            <input
-              type="date"
-              id="book-date-finished-input"
-              class="form-input"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="book-pages-input">Pages <span class="optional-mark">(optional)</span></label>
-            <input
-              type="number"
-              id="book-pages-input"
-              class="form-input"
-              min="20"
-              max="2000"
-              step="1"
-              placeholder="e.g., 320"
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="book-height-input">Spine Height</label>
-            <select id="book-height-input" class="form-input form-select">
-              <option value="0">Auto</option>
-              <option value="166">Short</option>
-              <option value="184">Medium</option>
-              <option value="202">Tall</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row-two">
-          <div class="form-group">
-            <label class="form-label" for="book-cover-input">Cover Image URL <span class="optional-mark">(optional)</span></label>
-            <input
-              type="url"
-              id="book-cover-input"
-              class="form-input"
-              placeholder="https://..."
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="book-spine-image-input">Spine Image URL <span class="optional-mark">(optional)</span></label>
-            <input
-              type="url"
-              id="book-spine-image-input"
-              class="form-input"
-              placeholder="https://..."
-              autocomplete="off"
-            />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="book-note-input">Personal Note or Review <span class="optional-mark">(optional)</span></label>
-          <textarea
-            id="book-note-input"
-            class="form-textarea"
-            rows="3"
-            placeholder="A favorite passage, how it made you feel, or a few quiet impressions..."
-          ></textarea>
-        </div>
-
-        <p class="form-error" id="book-form-error" role="alert" hidden></p>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close-modal="book-form-modal">
-            Cancel
-          </button>
-          <button type="submit" class="btn btn-primary" id="book-submit-btn">
-            Save to Shelf
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       MODAL 2: BOOK DETAIL VIEW
+       MODAL 1: BOOK DETAIL VIEW (Read-Only)
   ============================================================ -->
   <div class="modal-backdrop" id="book-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-book-title" hidden>
     <div class="modal-card modal-card-detail">
@@ -899,86 +676,13 @@
             <h4 class="detail-note-heading">Personal Note</h4>
             <div class="detail-note-body" id="detail-book-note"></div>
           </div>
-
-          <div class="detail-actions" id="detail-actions-default">
-            <button type="button" class="btn btn-secondary" id="detail-edit-btn">
-              Edit Book
-            </button>
-            <button type="button" class="btn btn-danger-subtle" id="detail-delete-trigger">
-              Delete
-            </button>
-          </div>
-
-          <div class="inline-confirm" id="detail-delete-confirm" hidden>
-            <p class="inline-confirm-text">Remove this book from your shelf?</p>
-            <div class="inline-confirm-btns">
-              <button type="button" class="btn btn-secondary btn-sm" id="detail-delete-cancel">Keep</button>
-              <button type="button" class="btn btn-danger btn-sm" id="detail-delete-confirm-btn">Yes, Remove</button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ============================================================
-       MODAL 3: WRITE / EDIT THOUGHT
-  ============================================================ -->
-  <div class="modal-backdrop" id="thought-form-modal" role="dialog" aria-modal="true" aria-labelledby="thought-form-title" hidden>
-    <div class="modal-card modal-card-writer">
-      <div class="modal-header">
-        <div>
-          <h3 class="modal-title" id="thought-form-title">Write a Thought</h3>
-          <p class="writer-date-stamp" id="thought-date-preview"></p>
-        </div>
-        <button type="button" class="modal-close" data-close-modal="thought-form-modal" aria-label="Close modal">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-
-      <form id="thought-form" class="modal-form" novalidate>
-        <input type="hidden" id="thought-id-input" />
-
-        <div class="form-group">
-          <label class="sr-only" for="thought-title-input">Title (optional)</label>
-          <input
-            type="text"
-            id="thought-title-input"
-            class="writer-title-input"
-            placeholder="Title (optional)"
-            autocomplete="off"
-          />
-        </div>
-
-        <div class="form-group">
-          <label class="sr-only" for="thought-body-input">Your note</label>
-          <textarea
-            id="thought-body-input"
-            class="writer-body-input"
-            rows="9"
-            placeholder="Start writing whatever is on your mind..."
-            required
-          ></textarea>
-        </div>
-
-        <p class="form-error" id="thought-form-error" role="alert" hidden></p>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close-modal="thought-form-modal">
-            Cancel
-          </button>
-          <button type="submit" class="btn btn-primary" id="thought-submit-btn">
-            Publish Note
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       MODAL 3B: READ FULL THOUGHT
+       MODAL 2: READ FULL THOUGHT (Read-Only)
   ============================================================ -->
   <div class="modal-backdrop" id="thought-detail-modal" role="dialog" aria-modal="true" aria-labelledby="thought-detail-title" hidden>
     <div class="modal-card modal-card-thought-reader">
@@ -994,67 +698,15 @@
       <h3 class="thought-reader-title" id="thought-detail-title"></h3>
 
       <div class="thought-body thought-reader-body" id="thought-detail-body"></div>
-
-      <div class="detail-actions thought-reader-actions" id="thought-detail-actions-default">
-        <button type="button" class="btn btn-secondary" id="thought-detail-edit-btn">
-          Edit Note
-        </button>
-        <button type="button" class="btn btn-danger-subtle" id="thought-detail-delete-trigger">
-          Delete
-        </button>
-      </div>
-
-      <div class="inline-confirm" id="thought-detail-delete-confirm" hidden>
-        <p class="inline-confirm-text">Delete this thought permanently?</p>
-        <div class="inline-confirm-btns">
-          <button type="button" class="btn btn-secondary btn-sm" id="thought-detail-delete-cancel">Keep</button>
-          <button type="button" class="btn btn-danger btn-sm" id="thought-detail-delete-confirm-btn">Yes, Delete</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       MODAL 4: IMPORT JSON CONFIRMATION
-  ============================================================ -->
-  <div class="modal-backdrop" id="import-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" hidden>
-    <div class="modal-card modal-card-compact">
-      <div class="modal-header">
-        <h3 class="modal-title" id="import-modal-title">Import Backup</h3>
-        <button type="button" class="modal-close" data-close-modal="import-confirm-modal" aria-label="Close modal">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-      <div class="modal-body-copy">
-        <p id="import-summary-text"></p>
-        <p class="modal-helper-note">
-          Choose <strong>Merge</strong> to add new entries without erasing what you already have, or <strong>Replace</strong> to match this backup file exactly.
-        </p>
-      </div>
-      <div class="modal-footer modal-footer-wrap">
-        <button type="button" class="btn btn-secondary" data-close-modal="import-confirm-modal">
-          Cancel
-        </button>
-        <button type="button" class="btn btn-secondary" id="import-merge-btn">
-          Merge
-        </button>
-        <button type="button" class="btn btn-primary" id="import-replace-btn">
-          Replace All
-        </button>
-      </div>
     </div>
   </div>
 
   <!-- Floating Book Spine Hover Tooltip -->
   <div class="spine-tooltip" id="spine-tooltip" role="tooltip" hidden></div>
 
-  <!-- Gentle Toast Notification -->
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
   <!-- Relative paths with cache-busting versions for GitHub Pages -->
-  <script src="books-data.js?v=20261222-essay3"></script>
-  <script src="script.js?v=20261222-essay3"></script>
+  <script src="books-data.js?v=20261222-readonly1"></script>
+  <script src="thoughts-data.js?v=20261222-readonly1"></script>
+  <script src="script.js?v=20261222-readonly1"></script>
 </body>
 </html>

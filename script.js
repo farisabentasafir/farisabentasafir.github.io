@@ -1,23 +1,19 @@
 /* ==========================================================================
    Personal Archive & Reading Blog — Application Script
-   Pure vanilla JavaScript with:
+   Pure vanilla JavaScript (read-only public blog & bookshelf) with:
    - Spine Shelf (physical wooden bookcase with upright spines)
    - Cover Shelf (yearly & monthly recap with floating bracketed shelves)
    - Grid View (classic cover grid)
-   - localStorage persistence & JSON backup/sync
+   - Clickable editorial preview cards & full-text reader modal
    ========================================================================== */
 
 (function () {
   'use strict';
 
   /* ------------------------------------------------------------------------
-     Constants & Storage Keys
+     Constants & Published Content
   ------------------------------------------------------------------------ */
   const STORAGE_KEYS = {
-    BOOKS: 'personalArchive.books.v1',
-    THOUGHTS: 'personalArchive.thoughts.v1',
-    SEED_VERSION: 'personalArchive.seedVersion',
-    THOUGHTS_SEED_VERSION: 'personalArchive.thoughtsSeedVersion',
     VIEW_MODE: 'personalArchive.booksViewMode',
     COVER_COLORS: 'personalArchive.coverColors.v1',
   };
@@ -64,67 +60,13 @@
     '12': 'December',
   };
 
-  const CURRENT_SEED_VERSION =
-    typeof window.GOODREADS_SEED_VERSION === 'string' && window.GOODREADS_SEED_VERSION
-      ? window.GOODREADS_SEED_VERSION
-      : 'default-v3';
-
-  const DEFAULT_BOOKS = Array.isArray(window.GOODREADS_BOOKS)
+  const PUBLISHED_BOOKS = Array.isArray(window.GOODREADS_BOOKS)
     ? window.GOODREADS_BOOKS
     : [];
 
-  /* EDIT HERE: Published notes shown by default in "What's on My Mind" */
-  const CURRENT_THOUGHTS_SEED_VERSION = 'thoughts-2026-12-22-v3';
-
-  const DEFAULT_THOUGHTS = [
-    {
-      id: 'thought-travelling-while-we-can',
-      title: 'Travelling, While We Can',
-      createdAt: '2026-12-22T14:00:00Z',
-      body: [
-        "Travelling. Who doesn't love that? Exploring new places, new foods, new cultures. Seeing the beautiful world through your own eyes: the mesmerising beauty of the mountains, the vastness of the sea, the flickering lights of a town from the top of a hill. All of these give me goosebumps.",
-        "As a child, I had my share of travelling. We used to visit the grandparents on both sides of the family, as they lived far away. As for actual tours, maybe three or four times. However, that was enough to build my curiosity and interest in travelling. Should I mention the places I visited as a child? I think I'll skip that for now.",
-        'I started travelling with friends. When I was at university, my first university tour took me to both the mountains and the sea beach. Though I love sightseeing, I have motion sickness, which makes travelling difficult for me as well. Hilly roads are as challenging as they are beautiful.',
-        'Thinking about this, I recall my most adventurous tour. We took the night train, trekked up a hill for two hours first thing in the morning, and then trekked down to a waterfall. When the cool water touched my skin, it really hurt. At the same time, it was so much fun. I was even bitten by a worm! After the waterfall, we visited a calm beach, crossing a gross, slimy muddy field along the way. All of this happened in one day, and we came back that night. What a day it was! I feel I should have done more trips like that.',
-        'However, I was a student, and my only source of pocket money was my tutoring salary, so I thought I would do more of these things later.',
-        "After getting a job and getting married, I visited many places. My husband and I both love mountains, but we also both have motion sickness. During our first year of marriage, we had many household things to buy and needed to build our home in our rented flat. With new jobs and responsibilities, we couldn't afford to go trekking. As time passed, we became lazier, and trekking started to feel like a wish from the past.",
-        'Now that we have a little money, we prefer to go on one tour each year. However, our escapes are now more about relaxing. I love this phase too: no cooking, just eating out and taking photos. I also miss the adrenaline rush of seeing clouds from the top of the hills and breathing heavily from the exhaustion of climbing.',
-        "That's why I feel we should do these things when the time is right. Money is important, but time is limited. I can't go back to the version of myself who had the energy for trekking. She may not have had the money, but she knew how to have fun. Now, I feel like a duller person.",
-        "There are so many places I'd like to visit. Maybe I'll get to see some of them. My thinking now is simple: eat the food you want while your body allows you to, and visit the places you want while you can.",
-      ].join('\n\n'),
-    },
-    {
-      id: 'thought-returning-to-tech-one-prompt-at-a-time',
-      title: 'Returning to Tech, One Prompt at a Time',
-      createdAt: '2026-12-22T12:00:00Z',
-      body: [
-        'I am 17 months postpartum now, and while life with a toddler is still chaotic, it has finally settled into a little more of a rhythm. With a bit of breathing space back—and a helping hand finally giving me some peace of mind—I had a rare window of time that belonged to me.',
-        'The timing couldn’t have been better. We had just set up a workstation for Mehedi to work on personal projects, and seeing it sparked an urge I hadn’t felt in years: I wanted to build something of my own again. I started small by making a storybook for Fahmee. I love to write, but creating illustrations from scratch would never have been possible for me on my own. Seeing a little book made by me, just for my son, come together because of AI felt genuinely amazing—and finishing it made me want to keep going.',
-        'For a long time, I’d wanted a blog site of my own—a quiet corner of the internet to put my thoughts. I had tried many times before, and never quite made it to a finished product. This time, I knew AI could help me build it. What I didn’t realize was that AI wouldn’t just *help*—it would practically build the whole thing for me. I simply imagined what I wanted the site to look like and what I wanted to share, and within a few hours, it was done.',
-        'As someone who hadn’t sat down at a PC in more than three years, I was astonished. For the first time, I genuinely understood why my friends in IT are nervous about AI taking their jobs.',
-        'Still, seeing the things roaming around in my head come together that quickly felt deeply hopeful. My site isn’t just for posting blogs—it also has my favorite section, *"What I Read!"* Since I mostly read e-books, it felt so good to finally see all the books I’ve read sitting together on a digital shelf. That alone sparked a whole new idea: maybe I should build a mobile app so everyone can have the fun of a digital bookshelf of their own. A few years ago, I wouldn’t even have thought about making a mobile app.',
-        'For those of us who stepped away from coding, research, and tech because of home and family responsibilities, AI opens a door. It gives us the courage to build the things we used to avoid because we felt rusty or didn’t have the skills to start from scratch.',
-        'At the same time, there is a quiet catch: watching a site appear in hours didn’t give me quite the same satisfaction as writing my very first \'hello world\' code. Maybe that’s just the trade-off of a fast-moving world, and maybe I simply need to pick up the pace.',
-        'Even so, sitting back down at a screen felt like waking up a part of myself I’d put on hold after four years of university. I’m still playing with my toddler in between thoughts, still living in the middle of motherhood—just holding onto this returning spark of tech right alongside it. And for now, I’m grateful to have both.',
-      ].join('\n\n'),
-    },
-    {
-      id: 'thought-the-one-hobby-that-stayed',
-      title: 'The One Hobby That Stayed',
-      createdAt: '2026-12-21T12:00:00Z',
-      body: [
-        'If I had to pick the one hobby that has lasted the longest, it’s reading.',
-        'My earliest memory of it goes back even before kindergarten. I went to a school event, recited two poems, and received two little storybooks as a gift. I was so happy—I read them over and over. Later, my father bought me *Thakurmar Jhuli*, and I read that one multiple times too. There was another storybook I had—I don’t even remember where it came from—that I used to read in dim light while pretending to my mother that I was asleep. Whenever a new year’s schoolbooks arrived, I tore through all the stories as fast as I could, and often ended up reading my older siblings\' or seniors’ storybooks too.',
-        'In high school, there were books from Bishwo Sahitya Kendro, and I used to borrow them constantly. I remember reading while walking to school just to finish in time to return them, hiding books under my bed from my mother, and tucking storybooks beneath my textbooks so it looked like I was studying. I even won four books as a prize for reading and participating in a quiz.',
-        'When I was an SSC candidate, a book fair was going on, and my mother took me along and told me to buy two books. It was the very first time I was buying books of my own choosing, and I honestly had no idea what to pick. Back then, I didn’t have a favorite genre or writer. Ammu suggested Humayun Ahmed since he was famous and I already had one of his books, so I bought one by Humayun Ahmed and one by Zafar Iqbal. My exams were literally going on while I read them—I couldn’t stop laughing, and had to pull the blanket over my head so no one would hear me.',
-        'In college, we had a library full of all kinds of books. I used to wait there between the end of my classes and the start of my private lessons, which is where I read *Sherlock Holmes* and so many others. After moving to Dhaka for university, I didn’t miss a single year of the book fair, buying myself at least two books each time. That was when I truly started building my own collection.',
-        'Around my third year, my boyfriend gifted me an entire carton of books—mostly spiritual Islamic books, which I still enjoyed so much. By then, I had finally found my favorite genre: thrillers and mysteries, and some of the most popular thriller series ended up on my shelf.',
-        'After university, when I thought about sitting for the IELTS exam, I figured I should start reading in English, so I picked up a few easy self-help books. Then I met a student of mine who was a big reader, borrowed one English thriller novel from her, and that was it—I fell completely in love with English thrillers.',
-        'At first, I bought or borrowed physical copies, until I realized I’d need far too much space and money to keep up with how much I wanted to read. So I started reading on my phone—Moon+ Reader was an amazing app for that. When motherhood hit, I knew I wouldn’t be able to read the way I used to, yet I still managed to finish ten books in my first year of pregnancy and motherhood. My husband gave me a Kindle as a motherhood gift, and it has been such a help.',
-        'Now, I read almost every single day after the baby falls asleep. It’s the one quiet constant that followed me from a dim bedroom before kindergarten all the way here.',
-      ].join('\n\n'),
-    },
-  ];
+  const PUBLISHED_THOUGHTS = Array.isArray(window.PUBLISHED_THOUGHTS)
+    ? window.PUBLISHED_THOUGHTS
+    : [];
 
   /* ------------------------------------------------------------------------
      Application State
@@ -139,10 +81,6 @@
     recapMonth: '',
     books: [],
     thoughts: [],
-    selectedBookId: null,
-    selectedThoughtId: null,
-    pendingImport: null,
-    toastTimer: null,
     resizeTimer: null,
   };
 
@@ -173,8 +111,6 @@
     countAll: document.getElementById('count-all'),
     countReading: document.getElementById('count-reading'),
     countRead: document.getElementById('count-read'),
-    openAddBookBtn: document.getElementById('open-add-book-btn'),
-    emptyAddBookBtn: document.getElementById('empty-add-book-btn'),
     spineTooltip: document.getElementById('spine-tooltip'),
 
     // Cover Shelf / Recap Controls & Frame
@@ -189,31 +125,7 @@
     recapShelves: document.getElementById('recap-shelves'),
     recapEmpty: document.getElementById('recap-empty'),
 
-    // Book Form Modal
-    bookFormModal: document.getElementById('book-form-modal'),
-    bookFormTitle: document.getElementById('book-form-title'),
-    bookForm: document.getElementById('book-form'),
-    bookIdInput: document.getElementById('book-id-input'),
-    bookTitleInput: document.getElementById('book-title-input'),
-    bookAuthorInput: document.getElementById('book-author-input'),
-    bookDateFinishedInput: document.getElementById('book-date-finished-input'),
-    bookCoverInput: document.getElementById('book-cover-input'),
-    bookSpineImageInput: document.getElementById('book-spine-image-input'),
-    bookPagesInput: document.getElementById('book-pages-input'),
-    bookHeightInput: document.getElementById('book-height-input'),
-    bookSpineColorInput: document.getElementById('book-spine-color-input'),
-    bookCustomColorInput: document.getElementById('book-custom-color-input'),
-    colorSwatches: Array.from(document.querySelectorAll('.color-swatch')),
-    colorCustomWrap: document.querySelector('.color-custom-wrap'),
-    bookRatingInput: document.getElementById('book-rating-input'),
-    bookNoteInput: document.getElementById('book-note-input'),
-    bookFormError: document.getElementById('book-form-error'),
-    bookSubmitBtn: document.getElementById('book-submit-btn'),
-    starPicker: document.getElementById('star-picker'),
-    starButtons: Array.from(document.querySelectorAll('.star-btn')),
-    starClearBtn: document.getElementById('star-clear-btn'),
-
-    // Book Detail Modal
+    // Book Detail Modal (Read-Only)
     bookDetailModal: document.getElementById('book-detail-modal'),
     detailCoverSlot: document.getElementById('detail-cover-slot'),
     detailBadges: document.getElementById('detail-badges'),
@@ -222,54 +134,17 @@
     detailBookRating: document.getElementById('detail-book-rating'),
     detailBookDate: document.getElementById('detail-book-date'),
     detailBookNote: document.getElementById('detail-book-note'),
-    detailActionsDefault: document.getElementById('detail-actions-default'),
-    detailEditBtn: document.getElementById('detail-edit-btn'),
-    detailDeleteTrigger: document.getElementById('detail-delete-trigger'),
-    detailDeleteConfirm: document.getElementById('detail-delete-confirm'),
-    detailDeleteCancel: document.getElementById('detail-delete-cancel'),
-    detailDeleteConfirmBtn: document.getElementById('detail-delete-confirm-btn'),
 
-    // Thoughts
+    // Thoughts Feed & Reader Modal (Read-Only)
     thoughtsFeed: document.getElementById('thoughts-feed'),
     thoughtsEmpty: document.getElementById('thoughts-empty'),
-    openAddThoughtBtn: document.getElementById('open-add-thought-btn'),
-    emptyAddThoughtBtn: document.getElementById('empty-add-thought-btn'),
-
-    // Thought Form Modal
-    thoughtFormModal: document.getElementById('thought-form-modal'),
-    thoughtFormTitle: document.getElementById('thought-form-title'),
-    thoughtDatePreview: document.getElementById('thought-date-preview'),
-    thoughtForm: document.getElementById('thought-form'),
-    thoughtIdInput: document.getElementById('thought-id-input'),
-    thoughtTitleInput: document.getElementById('thought-title-input'),
-    thoughtBodyInput: document.getElementById('thought-body-input'),
-    thoughtFormError: document.getElementById('thought-form-error'),
-    thoughtSubmitBtn: document.getElementById('thought-submit-btn'),
-
-    // Thought Reader Modal
     thoughtDetailModal: document.getElementById('thought-detail-modal'),
     thoughtDetailDate: document.getElementById('thought-detail-date'),
     thoughtDetailTitle: document.getElementById('thought-detail-title'),
     thoughtDetailBody: document.getElementById('thought-detail-body'),
-    thoughtDetailActionsDefault: document.getElementById('thought-detail-actions-default'),
-    thoughtDetailEditBtn: document.getElementById('thought-detail-edit-btn'),
-    thoughtDetailDeleteTrigger: document.getElementById('thought-detail-delete-trigger'),
-    thoughtDetailDeleteConfirm: document.getElementById('thought-detail-delete-confirm'),
-    thoughtDetailDeleteCancel: document.getElementById('thought-detail-delete-cancel'),
-    thoughtDetailDeleteConfirmBtn: document.getElementById('thought-detail-delete-confirm-btn'),
 
-    // Footer & Backup / Sync
+    // Footer
     footerYear: document.getElementById('footer-year'),
-    exportJsonBtn: document.getElementById('export-json-btn'),
-    importJsonBtn: document.getElementById('import-json-btn'),
-    importFileInput: document.getElementById('import-file-input'),
-    importConfirmModal: document.getElementById('import-confirm-modal'),
-    importSummaryText: document.getElementById('import-summary-text'),
-    importMergeBtn: document.getElementById('import-merge-btn'),
-    importReplaceBtn: document.getElementById('import-replace-btn'),
-
-    // Toast
-    toast: document.getElementById('toast'),
   };
 
   /* ------------------------------------------------------------------------
@@ -622,17 +497,6 @@
     return '';
   }
 
-  function showToast(message) {
-    if (state.toastTimer) {
-      window.clearTimeout(state.toastTimer);
-    }
-    dom.toast.textContent = message;
-    dom.toast.hidden = false;
-    state.toastTimer = window.setTimeout(() => {
-      dom.toast.hidden = true;
-    }, 3000);
-  }
-
   function appendFormattedInlineText(parentEl, text) {
     const str = String(text || '');
     const pattern = /\*([^*\n]+?)\*/g;
@@ -682,9 +546,9 @@
   }
 
   /* ------------------------------------------------------------------------
-     Storage Layer (with seamless migration for spine & dateFinished fields)
+     Published Content Loader (Read-Only)
   ------------------------------------------------------------------------ */
-  function loadStateFromStorage() {
+  function loadPublishedContent() {
     try {
       const savedView = window.localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
       if (savedView === 'shelf' || savedView === 'recap' || savedView === 'grid') {
@@ -694,113 +558,8 @@
       state.viewMode = 'shelf';
     }
 
-    try {
-      const savedBooks = window.localStorage.getItem(STORAGE_KEYS.BOOKS);
-      const savedSeedVersion = window.localStorage.getItem(STORAGE_KEYS.SEED_VERSION);
-
-      if (savedBooks === null) {
-        state.books = DEFAULT_BOOKS.map(normalizeBook);
-        saveBooks();
-        window.localStorage.setItem(STORAGE_KEYS.SEED_VERSION, CURRENT_SEED_VERSION);
-      } else {
-        const parsedBooks = JSON.parse(savedBooks);
-        const existingBooks = Array.isArray(parsedBooks)
-          ? parsedBooks.map(normalizeBook)
-          : [];
-
-        if (savedSeedVersion !== CURRENT_SEED_VERSION && DEFAULT_BOOKS.length > 0) {
-          const defaultMap = new Map(
-            DEFAULT_BOOKS.map(normalizeBook).map((book) => [book.id, book])
-          );
-          const mergedMap = new Map(defaultMap);
-
-          existingBooks
-            .filter((book) => !book.isExample)
-            .forEach((existing) => {
-              const seedMatch = defaultMap.get(existing.id);
-              if (seedMatch) {
-                mergedMap.set(existing.id, {
-                  ...seedMatch,
-                  ...existing,
-                  pages: existing.pages || seedMatch.pages,
-                  dateFinished: existing.dateFinished || seedMatch.dateFinished,
-                  spineColor: existing.hasCustomSpineColor
-                    ? existing.spineColor
-                    : seedMatch.spineColor,
-                  spineHeight: existing.spineHeight || seedMatch.spineHeight,
-                });
-              } else {
-                mergedMap.set(existing.id, existing);
-              }
-            });
-
-          state.books = Array.from(mergedMap.values());
-          saveBooks();
-          window.localStorage.setItem(STORAGE_KEYS.SEED_VERSION, CURRENT_SEED_VERSION);
-        } else {
-          state.books = existingBooks;
-        }
-      }
-    } catch (_err) {
-      state.books = DEFAULT_BOOKS.map(normalizeBook);
-    }
-
-    try {
-      const savedThoughts = window.localStorage.getItem(STORAGE_KEYS.THOUGHTS);
-      const savedThoughtsSeed = window.localStorage.getItem(
-        STORAGE_KEYS.THOUGHTS_SEED_VERSION
-      );
-
-      if (savedThoughts === null) {
-        state.thoughts = DEFAULT_THOUGHTS.map(normalizeThought);
-        saveThoughts();
-        window.localStorage.setItem(
-          STORAGE_KEYS.THOUGHTS_SEED_VERSION,
-          CURRENT_THOUGHTS_SEED_VERSION
-        );
-      } else {
-        const parsedThoughts = JSON.parse(savedThoughts);
-        const existingThoughts = Array.isArray(parsedThoughts)
-          ? parsedThoughts.map(normalizeThought)
-          : [];
-
-        if (
-          savedThoughtsSeed !== CURRENT_THOUGHTS_SEED_VERSION &&
-          DEFAULT_THOUGHTS.length > 0
-        ) {
-          const existingIds = new Set(existingThoughts.map((t) => t.id));
-          const incomingDefaults = DEFAULT_THOUGHTS.map(normalizeThought).filter(
-            (t) => !existingIds.has(t.id)
-          );
-          state.thoughts = [...incomingDefaults, ...existingThoughts];
-          saveThoughts();
-          window.localStorage.setItem(
-            STORAGE_KEYS.THOUGHTS_SEED_VERSION,
-            CURRENT_THOUGHTS_SEED_VERSION
-          );
-        } else {
-          state.thoughts = existingThoughts;
-        }
-      }
-    } catch (_err) {
-      state.thoughts = DEFAULT_THOUGHTS.map(normalizeThought);
-    }
-  }
-
-  function saveBooks() {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.BOOKS, JSON.stringify(state.books));
-    } catch (_err) {
-      showToast('Could not save to browser storage. Try exporting a JSON backup.');
-    }
-  }
-
-  function saveThoughts() {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.THOUGHTS, JSON.stringify(state.thoughts));
-    } catch (_err) {
-      showToast('Could not save to browser storage. Try exporting a JSON backup.');
-    }
+    state.books = PUBLISHED_BOOKS.map(normalizeBook);
+    state.thoughts = PUBLISHED_THOUGHTS.map(normalizeThought);
   }
 
   function saveViewMode() {
@@ -1631,192 +1390,17 @@
   }
 
   /* ------------------------------------------------------------------------
-     Book Add / Edit / Detail / Delete Flows
+     Book Detail Modal (Read-Only)
   ------------------------------------------------------------------------ */
-  function setStarPickerValue(value) {
-    const rating = Math.max(0, Math.min(5, Number(value) || 0));
-    dom.bookRatingInput.value = String(rating);
-    const wholeHighlight = Math.floor(rating);
-    dom.starButtons.forEach((btn) => {
-      const starVal = Number(btn.dataset.star);
-      const isActive = starVal <= wholeHighlight;
-      btn.classList.toggle('is-active', isActive);
-      btn.classList.remove('is-hovered');
-      btn.setAttribute('aria-pressed', String(starVal === rating));
-    });
-  }
-
-  function setSpineColorPickerValue(hexValue) {
-    const normalized = sanitizeHexColor(hexValue, 'default');
-    dom.bookSpineColorInput.value = normalized;
-    if (dom.bookCustomColorInput) {
-      dom.bookCustomColorInput.value = normalized;
-    }
-
-    let matchedPreset = false;
-    dom.colorSwatches.forEach((swatch) => {
-      const isMatch = swatch.dataset.color.toUpperCase() === normalized;
-      swatch.classList.toggle('is-selected', isMatch);
-      swatch.setAttribute('aria-pressed', String(isMatch));
-      if (isMatch) matchedPreset = true;
-    });
-
-    if (dom.colorCustomWrap) {
-      dom.colorCustomWrap.classList.toggle('is-selected', !matchedPreset);
-    }
-  }
-
-  function openBookForm(bookToEdit = null) {
-    dom.bookFormError.hidden = true;
-    dom.bookFormError.textContent = '';
-
-    if (bookToEdit) {
-      dom.bookFormTitle.textContent = 'Edit Book';
-      dom.bookSubmitBtn.textContent = 'Save Changes';
-      dom.bookIdInput.value = bookToEdit.id;
-      dom.bookTitleInput.value = bookToEdit.title;
-      dom.bookAuthorInput.value = bookToEdit.author;
-      dom.bookDateFinishedInput.value = bookToEdit.dateFinished || '';
-      dom.bookCoverInput.value = bookToEdit.coverUrl || '';
-      dom.bookSpineImageInput.value = bookToEdit.spineImageUrl || '';
-      dom.bookPagesInput.value = bookToEdit.pages ? String(bookToEdit.pages) : '';
-      dom.bookNoteInput.value = bookToEdit.note || '';
-
-      const heightOptions = ['0', '166', '184', '202'];
-      const heightStr = String(bookToEdit.spineHeight || 0);
-      dom.bookHeightInput.value = heightOptions.includes(heightStr) ? heightStr : '0';
-
-      const statusRadio = dom.bookForm.querySelector(
-        `input[name="bookStatus"][value="${bookToEdit.status}"]`
-      );
-      if (statusRadio) statusRadio.checked = true;
-      setStarPickerValue(bookToEdit.rating || 0);
-      setSpineColorPickerValue(bookToEdit.spineColor || '#6B846B');
-    } else {
-      dom.bookFormTitle.textContent = 'Add a Book';
-      dom.bookSubmitBtn.textContent = 'Save to Shelf';
-      dom.bookForm.reset();
-      dom.bookIdInput.value = '';
-      dom.bookDateFinishedInput.value = '';
-      dom.bookHeightInput.value = '0';
-      setStarPickerValue(0);
-      setSpineColorPickerValue(
-        SPINE_PRESETS[state.books.length % SPINE_PRESETS.length]
-      );
-    }
-
-    openModal(dom.bookFormModal, dom.bookTitleInput);
-  }
-
-  function handleBookFormSubmit(event) {
-    event.preventDefault();
-    const title = dom.bookTitleInput.value.trim();
-    const author = dom.bookAuthorInput.value.trim();
-    const rawCover = dom.bookCoverInput.value.trim();
-    const coverUrl = sanitizeImageUrl(rawCover);
-    const rawSpineImage = dom.bookSpineImageInput.value.trim();
-    const spineImageUrl = sanitizeImageUrl(rawSpineImage);
-    const statusInput = dom.bookForm.querySelector('input[name="bookStatus"]:checked');
-    const status = statusInput ? statusInput.value : 'Currently Reading';
-    const rating = Number(dom.bookRatingInput.value) || 0;
-    const dateFinished = sanitizeDateFinished(dom.bookDateFinishedInput.value);
-    const pagesVal = Number(dom.bookPagesInput.value);
-    const pages =
-      Number.isFinite(pagesVal) && pagesVal > 0 ? Math.min(3000, Math.round(pagesVal)) : 0;
-    const heightVal = Number(dom.bookHeightInput.value) || 0;
-    const spineColor = sanitizeHexColor(dom.bookSpineColorInput.value, title);
-    const note = dom.bookNoteInput.value.trim();
-    const existingId = dom.bookIdInput.value.trim();
-
-    if (!title || !author) {
-      dom.bookFormError.textContent = 'Please enter both a book title and an author.';
-      dom.bookFormError.hidden = false;
-      return;
-    }
-
-    if (rawCover && !coverUrl) {
-      dom.bookFormError.textContent =
-        'Please use a valid cover image link starting with https:// or leave it blank.';
-      dom.bookFormError.hidden = false;
-      return;
-    }
-
-    if (rawSpineImage && !spineImageUrl) {
-      dom.bookFormError.textContent =
-        'Please use a valid spine image link starting with https:// or leave it blank.';
-      dom.bookFormError.hidden = false;
-      return;
-    }
-
-    if (existingId) {
-      const idx = state.books.findIndex((b) => b.id === existingId);
-      if (idx !== -1) {
-        const prev = state.books[idx];
-        state.books[idx] = {
-          ...prev,
-          title,
-          author,
-          coverUrl,
-          spineImageUrl,
-          status,
-          rating,
-          pages,
-          dateFinished,
-          spineColor,
-          hasCustomSpineColor: true,
-          spineHeight: heightVal || prev.spineHeight || 0,
-          note,
-          isExample: false,
-        };
-      }
-      saveBooks();
-      renderBookshelf();
-      closeModal(dom.bookFormModal);
-      showToast('Book updated.');
-    } else {
-      const nowIso = new Date().toISOString();
-      const newBook = {
-        id: createId('book'),
-        title,
-        author,
-        coverUrl,
-        spineImageUrl,
-        status,
-        rating,
-        pages,
-        dateFinished,
-        spineColor,
-        hasCustomSpineColor: true,
-        spineHeight: heightVal,
-        note,
-        tone: pickCoverTone(title),
-        isExample: false,
-        createdAt: nowIso,
-      };
-      state.books.unshift(newBook);
-      saveBooks();
-      renderBookshelf();
-      closeModal(dom.bookFormModal);
-      showToast('Added to your bookshelf.');
-    }
-  }
-
   function openBookDetail(bookId) {
     const book = state.books.find((b) => b.id === bookId);
     if (!book) return;
 
-    state.selectedBookId = book.id;
     dom.detailCoverSlot.innerHTML = '';
     dom.detailCoverSlot.appendChild(buildCoverElement(book));
 
     dom.detailBadges.innerHTML = '';
     dom.detailBadges.appendChild(buildStatusBadge(book.status));
-    if (book.isExample) {
-      const ex = document.createElement('span');
-      ex.className = 'example-badge';
-      ex.textContent = 'Example Entry';
-      dom.detailBadges.appendChild(ex);
-    }
 
     dom.detailBookTitle.textContent = book.title;
     dom.detailBookAuthor.textContent = `by ${book.author}`;
@@ -1844,30 +1428,18 @@
 
     renderParagraphs(dom.detailBookNote, book.note, 'No personal notes added yet.');
 
-    dom.detailActionsDefault.hidden = false;
-    dom.detailDeleteConfirm.hidden = true;
-
-    openModal(dom.bookDetailModal, dom.detailEditBtn);
-  }
-
-  function deleteBook(bookId) {
-    state.books = state.books.filter((b) => b.id !== bookId);
-    state.selectedBookId = null;
-    saveBooks();
-    renderBookshelf();
-    closeModal(dom.bookDetailModal);
-    showToast('Book removed from shelf.');
+    const closeBtn = dom.bookDetailModal.querySelector('[data-close-modal]');
+    openModal(dom.bookDetailModal, closeBtn);
   }
 
   /* ------------------------------------------------------------------------
-     Thoughts Rendering & CRUD ("What's on My Mind")
+     Thoughts Rendering & Reader Modal ("What's on My Mind" — Read-Only)
   ------------------------------------------------------------------------ */
   function buildThoughtExcerpt(bodyText) {
-    const normalized = String(bodyText || '')
+    return String(bodyText || '')
       .replace(/\s*\n+\s*/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-    return normalized;
   }
 
   function renderThoughts() {
@@ -1902,27 +1474,7 @@
       timeEl.dateTime = thought.createdAt;
       timeEl.textContent = formatDate(thought.createdAt);
 
-      const actions = document.createElement('div');
-      actions.className = 'thought-actions';
-
-      const editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'thought-action-btn';
-      editBtn.textContent = 'Edit';
-      editBtn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        openThoughtForm(thought);
-      });
-
-      const deleteBtn = document.createElement('button');
-      deleteBtn.type = 'button';
-      deleteBtn.className = 'thought-action-btn is-danger';
-      deleteBtn.textContent = 'Delete';
-
-      actions.appendChild(editBtn);
-      actions.appendChild(deleteBtn);
       header.appendChild(timeEl);
-      header.appendChild(actions);
       card.appendChild(header);
 
       if (thought.title) {
@@ -1942,50 +1494,10 @@
 
       const readMore = document.createElement('span');
       readMore.className = 'thought-read-more';
-      readMore.innerHTML = '<span>Read full note</span><span class="thought-read-arrow" aria-hidden="true">&rarr;</span>';
+      readMore.innerHTML =
+        '<span>Read full note</span><span class="thought-read-arrow" aria-hidden="true">&rarr;</span>';
       footer.appendChild(readMore);
       card.appendChild(footer);
-
-      const confirmBar = document.createElement('div');
-      confirmBar.className = 'thought-delete-bar';
-      confirmBar.hidden = true;
-      confirmBar.addEventListener('click', (event) => event.stopPropagation());
-
-      const confirmText = document.createElement('p');
-      confirmText.className = 'inline-confirm-text';
-      confirmText.textContent = 'Delete this thought permanently?';
-
-      const confirmBtns = document.createElement('div');
-      confirmBtns.className = 'inline-confirm-btns';
-
-      const cancelDeleteBtn = document.createElement('button');
-      cancelDeleteBtn.type = 'button';
-      cancelDeleteBtn.className = 'btn btn-secondary btn-sm';
-      cancelDeleteBtn.textContent = 'Keep';
-      cancelDeleteBtn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        confirmBar.hidden = true;
-      });
-
-      const confirmDeleteBtn = document.createElement('button');
-      confirmDeleteBtn.type = 'button';
-      confirmDeleteBtn.className = 'btn btn-danger btn-sm';
-      confirmDeleteBtn.textContent = 'Yes, Delete';
-      confirmDeleteBtn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        deleteThought(thought.id);
-      });
-
-      confirmBtns.appendChild(cancelDeleteBtn);
-      confirmBtns.appendChild(confirmDeleteBtn);
-      confirmBar.appendChild(confirmText);
-      confirmBar.appendChild(confirmBtns);
-      card.appendChild(confirmBar);
-
-      deleteBtn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        confirmBar.hidden = !confirmBar.hidden;
-      });
 
       const handleOpenReader = () => openThoughtDetail(thought.id);
       card.addEventListener('click', handleOpenReader);
@@ -2005,7 +1517,6 @@
     const thought = state.thoughts.find((t) => t.id === thoughtId);
     if (!thought || !dom.thoughtDetailModal) return;
 
-    state.selectedThoughtId = thought.id;
     dom.thoughtDetailDate.dateTime = thought.createdAt;
     dom.thoughtDetailDate.textContent = formatDate(thought.createdAt);
 
@@ -2019,183 +1530,8 @@
 
     renderParagraphs(dom.thoughtDetailBody, thought.body, '');
 
-    dom.thoughtDetailActionsDefault.hidden = false;
-    dom.thoughtDetailDeleteConfirm.hidden = true;
-
     const closeBtn = dom.thoughtDetailModal.querySelector('[data-close-modal]');
-    openModal(dom.thoughtDetailModal, closeBtn || dom.thoughtDetailEditBtn);
-  }
-
-  function openThoughtForm(thoughtToEdit = null) {
-    dom.thoughtFormError.hidden = true;
-    dom.thoughtFormError.textContent = '';
-
-    if (thoughtToEdit) {
-      dom.thoughtFormTitle.textContent = 'Edit Thought';
-      dom.thoughtSubmitBtn.textContent = 'Save Changes';
-      dom.thoughtDatePreview.textContent = formatDate(thoughtToEdit.createdAt);
-      dom.thoughtIdInput.value = thoughtToEdit.id;
-      dom.thoughtTitleInput.value = thoughtToEdit.title || '';
-      dom.thoughtBodyInput.value = thoughtToEdit.body || '';
-    } else {
-      dom.thoughtFormTitle.textContent = 'Write a Thought';
-      dom.thoughtSubmitBtn.textContent = 'Publish Note';
-      dom.thoughtDatePreview.textContent = formatDate(new Date().toISOString());
-      dom.thoughtForm.reset();
-      dom.thoughtIdInput.value = '';
-    }
-
-    openModal(dom.thoughtFormModal, dom.thoughtBodyInput);
-  }
-
-  function handleThoughtFormSubmit(event) {
-    event.preventDefault();
-    const title = dom.thoughtTitleInput.value.trim();
-    const body = dom.thoughtBodyInput.value.trim();
-    const existingId = dom.thoughtIdInput.value.trim();
-
-    if (!body) {
-      dom.thoughtFormError.textContent = 'Please write a few words before publishing.';
-      dom.thoughtFormError.hidden = false;
-      dom.thoughtBodyInput.focus();
-      return;
-    }
-
-    if (existingId) {
-      const idx = state.thoughts.findIndex((t) => t.id === existingId);
-      if (idx !== -1) {
-        state.thoughts[idx] = {
-          ...state.thoughts[idx],
-          title,
-          body,
-        };
-      }
-      saveThoughts();
-      renderThoughts();
-      closeModal(dom.thoughtFormModal);
-      showToast('Note updated.');
-    } else {
-      const newThought = {
-        id: createId('thought'),
-        title,
-        body,
-        createdAt: new Date().toISOString(),
-      };
-      state.thoughts.unshift(newThought);
-      saveThoughts();
-      renderThoughts();
-      closeModal(dom.thoughtFormModal);
-      showToast('Note published.');
-    }
-  }
-
-  function deleteThought(thoughtId) {
-    state.thoughts = state.thoughts.filter((t) => t.id !== thoughtId);
-    if (state.selectedThoughtId === thoughtId) {
-      state.selectedThoughtId = null;
-      if (dom.thoughtDetailModal && !dom.thoughtDetailModal.hidden) {
-        closeModal(dom.thoughtDetailModal);
-      }
-    }
-    saveThoughts();
-    renderThoughts();
-    showToast('Note deleted.');
-  }
-
-  /* ------------------------------------------------------------------------
-     Export & Import JSON (Backup & Cross-Device Sync)
-  ------------------------------------------------------------------------ */
-  function exportBackupJson() {
-    const payload = {
-      app: 'personal-archive',
-      version: 3,
-      exportedAt: new Date().toISOString(),
-      books: state.books,
-      thoughts: state.thoughts,
-    };
-
-    const jsonString = JSON.stringify(payload, null, 2);
-    const blob = new Blob([jsonString], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-
-    const today = new Date().toISOString().slice(0, 10);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `personal-archive-backup-${today}.json`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-    showToast('Backup exported as JSON.');
-  }
-
-  function handleImportFileSelected(event) {
-    const file = event.target.files && event.target.files[0];
-    event.target.value = '';
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result || ''));
-        if (!parsed || typeof parsed !== 'object') {
-          throw new Error('Invalid structure');
-        }
-
-        const hasBooks = Array.isArray(parsed.books);
-        const hasThoughts = Array.isArray(parsed.thoughts);
-        if (!hasBooks && !hasThoughts) {
-          throw new Error('Missing books or thoughts arrays');
-        }
-
-        const importedBooks = hasBooks ? parsed.books.map(normalizeBook) : [];
-        const importedThoughts = hasThoughts ? parsed.thoughts.map(normalizeThought) : [];
-
-        state.pendingImport = {
-          books: importedBooks,
-          thoughts: importedThoughts,
-        };
-
-        const bookLabel = importedBooks.length === 1 ? 'book' : 'books';
-        const thoughtLabel = importedThoughts.length === 1 ? 'thought' : 'thoughts';
-        dom.importSummaryText.textContent = `Found ${importedBooks.length} ${bookLabel} and ${importedThoughts.length} ${thoughtLabel} in "${file.name}".`;
-
-        openModal(dom.importConfirmModal, dom.importMergeBtn);
-      } catch (_err) {
-        showToast('Could not read that file. Please choose a valid backup JSON.');
-      }
-    };
-    reader.onerror = () => {
-      showToast('Failed to read the selected file.');
-    };
-    reader.readAsText(file);
-  }
-
-  function applyPendingImport(mode) {
-    if (!state.pendingImport) return;
-    const { books: incomingBooks, thoughts: incomingThoughts } = state.pendingImport;
-
-    if (mode === 'replace') {
-      state.books = incomingBooks;
-      state.thoughts = incomingThoughts;
-    } else {
-      const bookMap = new Map(state.books.map((b) => [b.id, b]));
-      incomingBooks.forEach((book) => bookMap.set(book.id, book));
-      state.books = Array.from(bookMap.values());
-
-      const thoughtMap = new Map(state.thoughts.map((t) => [t.id, t]));
-      incomingThoughts.forEach((thought) => thoughtMap.set(thought.id, thought));
-      state.thoughts = Array.from(thoughtMap.values());
-    }
-
-    state.pendingImport = null;
-    saveBooks();
-    saveThoughts();
-    renderBookshelf();
-    renderThoughts();
-    closeModal(dom.importConfirmModal);
-    showToast(mode === 'replace' ? 'Backup restored.' : 'Backup merged with your archive.');
+    openModal(dom.thoughtDetailModal, closeBtn);
   }
 
   /* ------------------------------------------------------------------------
@@ -2277,7 +1613,7 @@
       });
     }
 
-    // Bookshelf filters, search & add triggers
+    // Bookshelf filters & search
     dom.filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.bookFilter = btn.dataset.filter;
@@ -2291,113 +1627,6 @@
         renderBookshelf();
       });
     }
-
-    dom.openAddBookBtn.addEventListener('click', () => openBookForm(null));
-    dom.emptyAddBookBtn.addEventListener('click', () => openBookForm(null));
-    dom.bookForm.addEventListener('submit', handleBookFormSubmit);
-
-    // Interactive Spine Color swatches + custom color input
-    dom.colorSwatches.forEach((swatch) => {
-      swatch.addEventListener('click', () => {
-        setSpineColorPickerValue(swatch.dataset.color);
-      });
-    });
-
-    if (dom.bookCustomColorInput) {
-      dom.bookCustomColorInput.addEventListener('input', (event) => {
-        setSpineColorPickerValue(event.target.value);
-      });
-    }
-
-    // Interactive star picker
-    dom.starButtons.forEach((btn) => {
-      const starVal = Number(btn.dataset.star);
-
-      btn.addEventListener('click', () => {
-        const current = Number(dom.bookRatingInput.value) || 0;
-        setStarPickerValue(current === starVal ? 0 : starVal);
-      });
-
-      btn.addEventListener('mouseenter', () => {
-        dom.starButtons.forEach((s) => {
-          s.classList.toggle('is-hovered', Number(s.dataset.star) <= starVal);
-        });
-      });
-    });
-
-    dom.starPicker.addEventListener('mouseleave', () => {
-      dom.starButtons.forEach((s) => s.classList.remove('is-hovered'));
-    });
-
-    dom.starClearBtn.addEventListener('click', () => setStarPickerValue(0));
-
-    // Book detail modal actions
-    dom.detailEditBtn.addEventListener('click', () => {
-      const book = state.books.find((b) => b.id === state.selectedBookId);
-      if (!book) return;
-      closeModal(dom.bookDetailModal);
-      openBookForm(book);
-    });
-
-    dom.detailDeleteTrigger.addEventListener('click', () => {
-      dom.detailActionsDefault.hidden = true;
-      dom.detailDeleteConfirm.hidden = false;
-    });
-
-    dom.detailDeleteCancel.addEventListener('click', () => {
-      dom.detailDeleteConfirm.hidden = true;
-      dom.detailActionsDefault.hidden = false;
-    });
-
-    dom.detailDeleteConfirmBtn.addEventListener('click', () => {
-      if (state.selectedBookId) {
-        deleteBook(state.selectedBookId);
-      }
-    });
-
-    // Thoughts triggers
-    dom.openAddThoughtBtn.addEventListener('click', () => openThoughtForm(null));
-    dom.emptyAddThoughtBtn.addEventListener('click', () => openThoughtForm(null));
-    dom.thoughtForm.addEventListener('submit', handleThoughtFormSubmit);
-
-    // Thought reader modal actions
-    if (dom.thoughtDetailEditBtn) {
-      dom.thoughtDetailEditBtn.addEventListener('click', () => {
-        const thought = state.thoughts.find((t) => t.id === state.selectedThoughtId);
-        if (!thought) return;
-        closeModal(dom.thoughtDetailModal);
-        openThoughtForm(thought);
-      });
-    }
-
-    if (dom.thoughtDetailDeleteTrigger) {
-      dom.thoughtDetailDeleteTrigger.addEventListener('click', () => {
-        dom.thoughtDetailActionsDefault.hidden = true;
-        dom.thoughtDetailDeleteConfirm.hidden = false;
-      });
-    }
-
-    if (dom.thoughtDetailDeleteCancel) {
-      dom.thoughtDetailDeleteCancel.addEventListener('click', () => {
-        dom.thoughtDetailDeleteConfirm.hidden = true;
-        dom.thoughtDetailActionsDefault.hidden = false;
-      });
-    }
-
-    if (dom.thoughtDetailDeleteConfirmBtn) {
-      dom.thoughtDetailDeleteConfirmBtn.addEventListener('click', () => {
-        if (state.selectedThoughtId) {
-          deleteThought(state.selectedThoughtId);
-        }
-      });
-    }
-
-    // Export / Import JSON
-    dom.exportJsonBtn.addEventListener('click', exportBackupJson);
-    dom.importJsonBtn.addEventListener('click', () => dom.importFileInput.click());
-    dom.importFileInput.addEventListener('change', handleImportFileSelected);
-    dom.importMergeBtn.addEventListener('click', () => applyPendingImport('merge'));
-    dom.importReplaceBtn.addEventListener('click', () => applyPendingImport('replace'));
 
     // Close modals via close button or backdrop click
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
@@ -2428,7 +1657,7 @@
       dom.footerYear.textContent = String(new Date().getFullYear());
     }
     loadCoverColorCache();
-    loadStateFromStorage();
+    loadPublishedContent();
     bindEvents();
     renderBookshelf();
     renderThoughts();
