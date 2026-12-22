@@ -74,9 +74,25 @@
     : [];
 
   /* EDIT HERE: Published notes shown by default in "What's on My Mind" */
-  const CURRENT_THOUGHTS_SEED_VERSION = 'thoughts-2026-12-22-v2';
+  const CURRENT_THOUGHTS_SEED_VERSION = 'thoughts-2026-12-22-v3';
 
   const DEFAULT_THOUGHTS = [
+    {
+      id: 'thought-travelling-while-we-can',
+      title: 'Travelling, While We Can',
+      createdAt: '2026-12-22T14:00:00Z',
+      body: [
+        "Travelling. Who doesn't love that? Exploring new places, new foods, new cultures. Seeing the beautiful world through your own eyes: the mesmerising beauty of the mountains, the vastness of the sea, the flickering lights of a town from the top of a hill. All of these give me goosebumps.",
+        "As a child, I had my share of travelling. We used to visit the grandparents on both sides of the family, as they lived far away. As for actual tours, maybe three or four times. However, that was enough to build my curiosity and interest in travelling. Should I mention the places I visited as a child? I think I'll skip that for now.",
+        'I started travelling with friends. When I was at university, my first university tour took me to both the mountains and the sea beach. Though I love sightseeing, I have motion sickness, which makes travelling difficult for me as well. Hilly roads are as challenging as they are beautiful.',
+        'Thinking about this, I recall my most adventurous tour. We took the night train, trekked up a hill for two hours first thing in the morning, and then trekked down to a waterfall. When the cool water touched my skin, it really hurt. At the same time, it was so much fun. I was even bitten by a worm! After the waterfall, we visited a calm beach, crossing a gross, slimy muddy field along the way. All of this happened in one day, and we came back that night. What a day it was! I feel I should have done more trips like that.',
+        'However, I was a student, and my only source of pocket money was my tutoring salary, so I thought I would do more of these things later.',
+        "After getting a job and getting married, I visited many places. My husband and I both love mountains, but we also both have motion sickness. During our first year of marriage, we had many household things to buy and needed to build our home in our rented flat. With new jobs and responsibilities, we couldn't afford to go trekking. As time passed, we became lazier, and trekking started to feel like a wish from the past.",
+        'Now that we have a little money, we prefer to go on one tour each year. However, our escapes are now more about relaxing. I love this phase too: no cooking, just eating out and taking photos. I also miss the adrenaline rush of seeing clouds from the top of the hills and breathing heavily from the exhaustion of climbing.',
+        "That's why I feel we should do these things when the time is right. Money is important, but time is limited. I can't go back to the version of myself who had the energy for trekking. She may not have had the money, but she knew how to have fun. Now, I feel like a duller person.",
+        "There are so many places I'd like to visit. Maybe I'll get to see some of them. My thinking now is simple: eat the food you want while your body allows you to, and visit the places you want while you can.",
+      ].join('\n\n'),
+    },
     {
       id: 'thought-returning-to-tech-one-prompt-at-a-time',
       title: 'Returning to Tech, One Prompt at a Time',
